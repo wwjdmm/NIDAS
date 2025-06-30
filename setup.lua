@@ -17,8 +17,8 @@ gpu.fill(width / 2 - 11, height / 2 - 3, 23, 6, "▄")
 gpu.fill(width / 2 - 10, height / 2 - 2, 21, 4, " ")
 gpu.setForeground(colorA)
 gpu.set(width / 2 - 7, height / 2 - 2, "Updating NIDAS")
-local tarMan = "https://raw.githubusercontent.com/mpmxyz/ocprograms/master/usr/man/tar.man"
-local tarBin = "https://raw.githubusercontent.com/mpmxyz/ocprograms/master/home/bin/tar.lua"
+local tarMan = "https://gitee.com/AdminXiaoMai/ocprograms/raw/master/usr/man/tar.man"
+local tarBin = "https://gitee.com/AdminXiaoMai/ocprograms/raw/master/home/bin/tar.lua"
 
 shell.setWorkingDirectory("/usr/man")
 shell.execute("wget -fq " .. tarMan)
