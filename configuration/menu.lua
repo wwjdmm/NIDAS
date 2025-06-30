@@ -346,7 +346,7 @@ end
 local function updateAvailable()
     local version = require("nidas_version")
     require("shell").execute(
-        "wget https://raw.githubusercontent.com/S4mpsa/NIDAS/master/nidas_version.lua /home/NIDAS/available_version.lua -f -q"
+        "wget https://gitee.com/AdminXiaoMai/NIDAS/raw/master/nidas_version.lua /home/NIDAS/available_version.lua -f -q"
     )
     local availableVersion = require("available_version")
     if tonumber(version) < tonumber(availableVersion) then
