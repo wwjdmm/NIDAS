@@ -28,9 +28,9 @@ shell.execute("wget -fq " .. tarBin)
 local NIDAS
 local arg = {...}
 if arg[1] == "test" or arg[1] == "latest" then
-    NIDAS = "https://gitee.com/AdminXiaoMai/NIDAS/releases/download/v-1/NIDAS.tar"
+    NIDAS = "https://github.com/S4mpsa/NIDAS/releases/download/v-1/NIDAS.tar"
 elseif arg[1] == "dev" or arg[1] == "staging" then
-    NIDAS = "https://gitee.com/AdminXiaoMai/NIDAS/releases/download/v0/NIDAS.tar"
+    NIDAS = "https://github.com/S4mpsa/NIDAS/releases/download/v0/NIDAS.tar"
 else
     NIDAS = "https://gitee.com/AdminXiaoMai/NIDAS/releases/download/latest/NIDAS.tar"
 end
