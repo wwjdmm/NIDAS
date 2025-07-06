@@ -127,7 +127,6 @@ function hud.configure(x, y, gui, graphics, renderer, page)
             {name = "Resolution (Y)",   attribute = "yRes",             type = "number",    defaultValue = 1440},
             {name = "Scale",            attribute = "scale",            type = "number",    defaultValue = 3},
             {name = "Compact Mode",     attribute = "compactMode",      type = "boolean",   defaultValue = false},
-            -- 新增右侧对齐控制项
             {name = "Right Align",      attribute = "rightAlign",       type = "boolean",   defaultValue = false},
             {name = "UTC Offset",       attribute = "offset",           type = "number",    defaultValue = 0},
             {name = "Primary Color",    attribute = "primaryColor",     type = "color",     defaultValue = colors.electricBlue},
