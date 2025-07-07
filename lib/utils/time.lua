@@ -31,6 +31,9 @@ function time.offset(offset, UNIXTime)
     if timetable.min < 10 then
         timetable.min = "0"..timetable.min
     end
+    if timetable.hour < 10 then
+        timetable.hour = "0"..timetable.hour
+    end
     return timetable.hour .. ":" .. timetable.min
 end
 
