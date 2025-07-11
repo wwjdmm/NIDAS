@@ -48,6 +48,7 @@ local function getMaxEU()
 end
 
 local updateInterval = 100
+local MAX_VOLTAGE = 2147483640
 
 local energyData = {
     intervalCounter = 1,
@@ -101,7 +102,7 @@ local function createRightAlignedHud(hudObject, x, y, w, h, borderColor, primary
     local hProgress = math.ceil(h * 0.4)
     local hDivisor = 3
     local hIO = h-hProgress-2*hDivisor-1
-    
+
     -- 静态元素
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y}, w, h, borderColor, 0.6))
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y-2}, w, 5+hProgress, borderColor, 0.6))
@@ -112,35 +113,35 @@ local function createRightAlignedHud(hudObject, x, y, w, h, borderColor, primary
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y}, w, hDivisor, borderColor))
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y+hDivisor+hProgress}, w, hDivisor, borderColor))
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y+h-1}, w, 1, borderColor))
-    
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x, y+hDivisor},-- 左上角
         {x, y+hDivisor+hProgress},-- 左下角
         {x+3, y+hDivisor+hProgress},-- 右下角
         {x+3+hProgress, y+hDivisor},-- 右上角
         borderColor))
-        
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x+w-3, y+hDivisor},
         {x+w-3-hProgress, y+hDivisor+hProgress},
         {x+w, y+hDivisor+hProgress},
         {x+w, y+hDivisor},
         borderColor))
-        
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x, y+2*hDivisor+hProgress},
         {x, y+2*hDivisor+hProgress+hIO},
         {x+40, y+2*hDivisor+hProgress+hIO},
         {x+40+hIO, y+2*hDivisor+hProgress},
         borderColor))
-        
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x+w-30, y+2*hDivisor+hProgress},
         {x+w-30-hIO, y+2*hDivisor+hProgress+hIO},
         {x+w, y+2*hDivisor+hProgress+hIO},
         {x+w, y+2*hDivisor+hProgress},
         borderColor))
-        
+
     -- 动态元素（右对齐特定位置）
     -- 右对齐模式下从右向左填充的能量条
     hudObject.dynamic.energyBar = ar.quad(hudObject.glasses,
@@ -149,7 +150,7 @@ local function createRightAlignedHud(hudObject, x, y, w, h, borderColor, primary
 			{x+w-3-hProgress, y+hDivisor+hProgress},
 			{x+w-3, y+hDivisor},
         primaryColor)
-    
+
     -- 右对齐：currentEU在右侧，maxEU在左侧
     hudObject.dynamic.currentEU = ar.text(hudObject.glasses, "", {x+w-90, y-9}, primaryColor)
     hudObject.dynamic.maxEU = ar.text(hudObject.glasses, "", {x+2, y-9}, accentColor)
@@ -167,6 +168,8 @@ local function createRightAlignedHud(hudObject, x, y, w, h, borderColor, primary
 		{x+w-3, y+hDivisor},
         colors.golden, 0.7)
 
+	hudObject.dynamic.nextUpdateText = ar.text(hudObject.glasses, "", {x+w-30, y+2*hDivisor+hProgress}, accentColor, 0.5)
+    hudObject.dynamic.maxVoltageCurrent = ar.text(hudObject.glasses, "", {x+w-35, y+2*hDivisor+hProgress + 5}, accentColor, 0.5)
     -- 紧凑模式调整
     if compact then
         hudObject.dynamic.state.setPosition(x+w/2-15, y+hDivisor+2)
@@ -182,7 +185,7 @@ local function createLeftAlignedHud(hudObject, x, y, w, h, borderColor, primaryC
     local hProgress = math.ceil(h * 0.4)
     local hDivisor = 3
     local hIO = h-hProgress-2*hDivisor-1
-    
+
     -- 静态元素
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y}, w, h, borderColor, 0.6))
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y-2}, w, 5+hProgress, borderColor, 0.6))
@@ -193,35 +196,35 @@ local function createLeftAlignedHud(hudObject, x, y, w, h, borderColor, primaryC
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y}, w, hDivisor, borderColor))
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y+hDivisor+hProgress}, w, hDivisor, borderColor))
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x, y+h-1}, w, 1, borderColor))
-    
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x, y+hDivisor},
         {x, y+hDivisor+hProgress},
         {x+3+hProgress, y+hDivisor+hProgress},
         {x+3, y+hDivisor},
         borderColor))
-        
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x+w-1-hProgress, y+hDivisor},
         {x+w-1, y+hDivisor+hProgress},
         {x+w, y+hDivisor+hProgress},
         {x+w, y+hDivisor},
         borderColor))
-        
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x, y+2*hDivisor+hProgress},
         {x, y+2*hDivisor+hProgress+hIO},
         {x+30+hIO, y+2*hDivisor+hProgress+hIO},
         {x+30, y+2*hDivisor+hProgress},
         borderColor))
-        
+
     table.insert(hudObject.static, ar.quad(hudObject.glasses,
         {x+w-40-hIO, y+2*hDivisor+hProgress},
         {x+w-40, y+2*hDivisor+hProgress+hIO},
         {x+w, y+2*hDivisor+hProgress+hIO},
         {x+w, y+2*hDivisor+hProgress},
         borderColor))
-        
+
     -- 动态元素（左对齐特定位置）
     -- 左对齐模式下从左向右填充的能量条
     hudObject.dynamic.energyBar = ar.quad(hudObject.glasses,
@@ -230,7 +233,7 @@ local function createLeftAlignedHud(hudObject, x, y, w, h, borderColor, primaryC
         {x+3+hProgress, y+hDivisor+hProgress},
         {x+3, y+hDivisor},
         primaryColor)
-    
+
     -- 左对齐：currentEU在左侧，maxEU在右侧
     hudObject.dynamic.currentEU = ar.text(hudObject.glasses, "", {x+2, y-9}, primaryColor)
     hudObject.dynamic.maxEU = ar.text(hudObject.glasses, "", {x+w-90, y-9}, accentColor)
@@ -247,6 +250,9 @@ local function createLeftAlignedHud(hudObject, x, y, w, h, borderColor, primaryC
         {x+3+hProgress, y+hDivisor+hProgress},
         {x+3, y+hDivisor},
         colors.golden, 0.7)
+
+	hudObject.dynamic.nextUpdateText = ar.text(hudObject.glasses, "", {x+2, y+2*hDivisor+hProgress}, accentColor, 0.5)
+    hudObject.dynamic.maxVoltageCurrent = ar.text(hudObject.glasses, "", {x+2, y+2*hDivisor+hProgress + 5}, accentColor, 0.5)
 
     -- 紧凑模式调整
     if compact then
@@ -338,7 +344,7 @@ function powerDisplay.widget(glasses, data)
         energyData.minuteData.readings[2] = currentEU
         local ticks = math.ceil((energyData.minuteData.endTime - energyData.minuteData.startTime) * 20) + 1
         energyData.minuteData.average = ((energyData.minuteData.readings[2] - energyData.minuteData.readings[1])/ticks)
-        
+
         energyData.minuteData.intervalCounter = 1
     end
 
@@ -385,7 +391,7 @@ function powerDisplay.widget(glasses, data)
             local w = hudObjects[i].width
             local compact = (w < 250) or hudObjects[i].compactMode
             local rightAlign = hudObjects[i].rightAlign
-            
+
             -- 计算位置 - 根据rightAlign配置决定
             local screenWidth = screen.size(hudObjects[i].resolution, hudObjects[i].scale)[1]
             local x = rightAlign and (screenWidth - w) or 0
@@ -414,14 +420,14 @@ function powerDisplay.widget(glasses, data)
             if rightAlign then
 				local barX1 = x+w+7 + hProgress - RightenergyBarLength*percentage
 				local barX2 = x+w+7 - RightenergyBarLength*percentage
-				
+
 				hudObjects[i].dynamic.energyBar.setVertex(1, barX1, y+hDivisor)
 				hudObjects[i].dynamic.energyBar.setVertex(2, barX2, y+hDivisor+hProgress)
             else
                 -- 左对齐模式：从左向右填充
                 local barX3 = x+3+hProgress+energyBarLength*percentage
                 local barX4 = x+3+energyBarLength*percentage
-                
+
                 hudObjects[i].dynamic.energyBar.setVertex(3, barX3, y+hDivisor+hProgress)
                 hudObjects[i].dynamic.energyBar.setVertex(4, barX4, y+hDivisor)
             end
@@ -454,7 +460,7 @@ function powerDisplay.widget(glasses, data)
                 else
                     hudObjects[i].dynamic.maxEU.setText(parser.splitNumber(maxEU).." "..energyUnit)
                 end
-                
+
                 if not compact then
                     if rightAlign then
                         -- 右侧对齐：maxEU在左侧
@@ -480,7 +486,7 @@ function powerDisplay.widget(glasses, data)
             --Show LSC EU if wireless mode, and if you are Sampsa :)
             if energyData.wirelessMode and hudObjects[i].glasses.getBindPlayers() == "Admin_XiaoMai" then
                 hudObjects[i].dynamic.wirelessEU.setText(parser.metricNumber(math.abs(math.floor(data.storedEU))).." "..energyUnit)
-				
+
             end
 
             local hIOString = ""
@@ -490,6 +496,24 @@ function powerDisplay.widget(glasses, data)
                 hIOString = parser.splitNumber(energyData.energyPerTick)
             end
             hudObjects[i].dynamic.fillrate.setPosition(x+w/2-18-(#hIOString*1.6), y+2*hDivisor+hProgress+2)
+			local nextUpdateIn = (energyData.updateInterval - energyData.intervalCounter) * 0.05  -- 0.05秒 per call
+			local nextUpdateText = string.format("Next: %.1fs", nextUpdateIn)
+			hudObjects[i].dynamic.nextUpdateText.setText(nextUpdateText)
+			
+			-- 计算并显示最大电压下的电流值
+			local maxVoltageCurrent = currentEU / MAX_VOLTAGE
+			local maxCurrentString
+			if maxVoltageCurrent > 1 then
+				if compact then
+					maxCurrentString = string.format(parser.metricNumber(maxVoltageCurrent).."A MAX")
+				else
+					maxCurrentString = string.format("%.1fA MAX", maxVoltageCurrent)
+				end
+			else
+				maxCurrentString = string.format("%.0fmA MAX", maxVoltageCurrent * 1000)
+			end
+			hudObjects[i].dynamic.maxVoltageCurrent.setText(maxCurrentString)
+
             if energyData.energyPerTick >= 0 then
                 hudObjects[i].dynamic.fillrate.setText("+"..hIOString.." "..energyUnit.."/t")
                 hudObjects[i].dynamic.fillrate.setColor(screen.toRGB(colors.lime))
@@ -551,8 +575,8 @@ function powerDisplay.widget(glasses, data)
             else
                 hudObjects[i].dynamic.filltime.setText(fillTimeString)
             end
-			
-			
+
+
 			-- 左对齐模式下的移动函数
 			local function moveForwardLeftAligned(quad, x, y, hDivisor, hProgress, energyBarLength, percentage)
                 if energyData.energyPerTick > 0 then

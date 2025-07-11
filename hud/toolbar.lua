@@ -187,6 +187,7 @@ local function createRightAlignedElements(hudObject, x, y, w, h, borderColor, pr
     -- 时钟面板 (矩形)
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x-31, y+22}, 18, 18, borderColor))
 	hudObject.dynamic.realtime = ar.text(hudObject.glasses, "", {x-30, y+29}, primaryColor, 0.65)
+    hudObject.dynamic.realtime = ar.text(hudObject.glasses, "", {x-31, y+30}, borderColor, 0.65)
 end
 
 -- 整合HUD元素创建
