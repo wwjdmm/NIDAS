@@ -146,7 +146,13 @@ local function createLeftAlignedElements(hudObject, x, y, w, h, borderColor, pri
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x+w+5, y+8}, clockWidth-2, clockheight-2, borderColor))
     -- 时钟文本 (点位置)
     hudObject.dynamic.clock = ar.text(hudObject.glasses, "", {x+w+7, y+10}, accentColor, 0.65)
-    hudObject.dynamic.realtime = ar.text(hudObject.glasses, "", {x+w+3.5, y+27}, primaryColor, 0.8)
+    
+    -- 实时时间文本 (带阴影效果)
+    local realtimeX, realtimeY = x+w+3.5, y+27
+    -- 阴影文本 (黑色背景)
+    hudObject.dynamic.realtime_shadow = ar.text(hudObject.glasses, "", {realtimeX+0.5, realtimeY+0.5}, borderColor, 0.8)
+    -- 主文本
+    hudObject.dynamic.realtime = ar.text(hudObject.glasses, "", {realtimeX, realtimeY}, primaryColor, 0.8)
 	
 end
 -- 右对齐模式专用元素
@@ -186,8 +192,13 @@ local function createRightAlignedElements(hudObject, x, y, w, h, borderColor, pr
     hudObject.dynamic.clockEdge = ar.rectangle(hudObject.glasses, {x-32, y+21}, 20, 20, primaryColor)
     -- 时钟面板 (矩形)
     table.insert(hudObject.static, ar.rectangle(hudObject.glasses, {x-31, y+22}, 18, 18, borderColor))
-	hudObject.dynamic.realtime = ar.text(hudObject.glasses, "", {x-30, y+29}, primaryColor, 0.65)
-    hudObject.dynamic.realtime = ar.text(hudObject.glasses, "", {x-31, y+30}, borderColor, 0.65)
+    
+    -- 实时时间文本 (带阴影效果)
+    local realtimeX, realtimeY = x-30, y+29
+    -- 阴影文本 (黑色背景)
+    hudObject.dynamic.realtime_shadow = ar.text(hudObject.glasses, "", {realtimeX+0.5, realtimeY+0.5}, borderColor, 0.65)
+    -- 主文本
+    hudObject.dynamic.realtime = ar.text(hudObject.glasses, "", {realtimeX, realtimeY}, primaryColor, 0.65)
 end
 
 -- 整合HUD元素创建
@@ -283,10 +294,14 @@ function toolbar.widget(glasses)
             -- 更新时间显示
             hudObjects[i].dynamic.clock.setText(timeString)
             
-            -- 更新实时时间（带时区偏移）
+            -- 更新实时时间（带时区偏移）和阴影
             local formattedTime = time.offset(hudObjects[i].offset, realtime)
             if formattedTime then
                 hudObjects[i].dynamic.realtime.setText(formattedTime)
+                -- 同时更新阴影文本
+                if hudObjects[i].dynamic.realtime_shadow then
+                    hudObjects[i].dynamic.realtime_shadow.setText(formattedTime)
+                end
             end
             
             -- 调试内存使用
