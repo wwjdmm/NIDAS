@@ -435,9 +435,9 @@ function powerDisplay.widget(glasses, data)
             -- 根据对齐模式更新文本位置
             if compact then
                 if currentEU > 9000000000000000000 then
-                    hudObjects[i].dynamic.currentEU.setText(string.format("%.2e " .. energyUnit, currentEU))
-                else
                     hudObjects[i].dynamic.currentEU.setText(parser.metricNumber(currentEU))
+                else
+                    hudObjects[i].dynamic.currentEU.setText(string.format("%.2e " .. energyUnit, currentEU))
                 end
             else
                 if currentEU > 9000000000000000000 then
@@ -448,7 +448,7 @@ function powerDisplay.widget(glasses, data)
             end
 
             if maxEU > 9000000000000000000 then
-                hudObjects[i].dynamic.maxEU.setText(string.format("%.2e " .. energyUnit, maxEU))
+                hudObjects[i].dynamic.maxEU.setText(parser.metricNumber(maxEU))
                 if rightAlign then
                     hudObjects[i].dynamic.maxEU.setPosition(x+2, y-9)  -- 右侧对齐时maxEU在左侧
                 else
@@ -456,7 +456,7 @@ function powerDisplay.widget(glasses, data)
                 end
             else
                 if compact then
-                    hudObjects[i].dynamic.maxEU.setText(parser.metricNumber(maxEU))
+                    hudObjects[i].dynamic.maxEU.setText(string.format("%.2e " .. energyUnit, maxEU))
                 else
                     hudObjects[i].dynamic.maxEU.setText(parser.splitNumber(maxEU).." "..energyUnit)
                 end
