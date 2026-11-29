@@ -22,13 +22,13 @@ local REPO_BRANCH = "master"
 local RAW_GITHUB = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
 local JSDELIVR = "https://cdn.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_BRANCH .. "/"
 
--- Tried in order for the small files. github.com is first because it is the
--- canonical source and works outside mainland China; the rest are mirrors that
--- keep working where raw.githubusercontent.com is unreachable.
+-- Tried in order for the small files. ghproxy comes first because this fork is
+-- hosted for a network where raw.githubusercontent.com is hijacked or blocked;
+-- github.com stays in the list for everyone else.
 local MIRRORS = {
-    RAW_GITHUB,
     "https://ghproxy.net/" .. RAW_GITHUB,
     "https://ghfast.top/" .. RAW_GITHUB,
+    RAW_GITHUB,
     JSDELIVR
 }
 
