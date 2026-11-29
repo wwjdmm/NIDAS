@@ -1,7 +1,7 @@
 -- NIDAS installer for OpenOS / OpenComputers
 --
 -- In game, paste this into the OpenOS terminal (pick whichever line downloads):
---   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.61/setup.lua
+--   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.62/setup.lua
 --   wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
 --   wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
 -- then run: setup
@@ -24,7 +24,7 @@ local REPO_BRANCH = "master"
 -- that was never requested before is served immediately and can not go stale,
 -- so jsDelivr is addressed by tag. Keep this value in sync with
 -- nidas_version.lua (v + the version) when publishing.
-local REPO_REF = "v1.61"
+local REPO_REF = "v1.62"
 
 local RAW_GITHUB = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
 local JSDELIVR = "https://cdn.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_REF .. "/"
@@ -105,6 +105,39 @@ local function looksLikeHtml(path)
     handle:close()
     head = head:gsub("^%s+", "")
     return head:sub(1, 1) == "<"
+end
+
+-- A tar archive ends with 1024 zero bytes. Checking that tail catches a
+-- truncated transfer (flaky CDN, proxy that cuts the body, captive portal) and
+-- it is much cheaper than finding out after the old install was deleted.
+local function isCompleteTar(path)
+    local handle = io.open(path, "rb")
+    if not handle then
+        return false
+    end
+    local tail = ""
+    local total = 0
+    while true do
+        local chunk = handle:read(4096)
+        if not chunk then
+            break
+        end
+        total = total + #chunk
+        tail = tail .. chunk
+        if #tail > 2048 then
+            tail = tail:sub(-1024)
+        end
+    end
+    handle:close()
+    if total < 1024 then
+        return false
+    end
+    for i = 1, #tail do
+        if tail:byte(i) ~= 0 then
+            return false
+        end
+    end
+    return true
 end
 
 -- Downloads url to path. The body is written to a temporary name first so a
@@ -213,14 +246,22 @@ local successful, failure =
             end
         end
 
-        filesystem.remove(workDir)
-        filesystem.makeDirectory(workDir)
-
+        -- Download and verify first, replace the install afterwards: a bad
+        -- download must not leave the computer without a working NIDAS.
         center(height / 2 - 1, "Downloading . . .")
-        if not fetchArchive(archive, workDir .. "NIDAS.tar") then
+        local staging = "/home/temp/NIDAS.tar"
+        if not fetchArchive(archive, staging) then
             error("cannot download NIDAS.tar")
         end
+        if not isCompleteTar(staging) then
+            filesystem.remove(staging)
+            error("download truncated, please retry")
+        end
         clearLine(height / 2 - 1)
+
+        filesystem.remove(workDir)
+        filesystem.makeDirectory(workDir)
+        filesystem.copy(staging, workDir .. "NIDAS.tar")
 
         center(height / 2, "Extracting . . .")
         shell.setWorkingDirectory(workDir)
