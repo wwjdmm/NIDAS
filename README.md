@@ -39,6 +39,22 @@ OpenOS 自带的 `wget` 不能携带自定义请求头，而 GitHub 私有仓库
 所以仓库设为 Private 后，游戏内只会拿到 404 或空文件。NIDAS 本身是 GPLv3 开源项目、不含任何密钥，
 "私人"体现在仓库属于你自己、与上游彻底解耦，而不是访问控制。
 
+## 日常维护
+
+改完代码后改一下 `nidas_version.lua` 的版本号，然后：
+
+```shell
+git add -A && git commit -m "说明"
+git ghpush origin master
+```
+
+`git ghpush` 是本仓库配置的别名，等价于
+`git -c http.schannelCheckRevoke=false -c http.sslBackend=schannel push`。
+之所以要带这两个参数：校园网/公司网络通常连不上证书吊销服务器，Windows 的 Schannel 会直接拒绝握手，
+报 `CRYPT_E_NO_REVOCATION_CHECK`；这两个参数只跳过吊销状态查询，证书链本身仍然验证。
+
+同步上游改动：`git fetch upstream && git merge upstream/master`。
+
 ## 常见问题
 
 **`HTTP request failed: /bin/wget.lua:72: Connection reset`**
