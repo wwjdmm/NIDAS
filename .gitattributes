@@ -1,4 +1,5 @@
 # 统一 LF：仓库内的脚本一律按 Unix 行尾保存，避免 Windows 上编辑后混进 CRLF。
+# （.shrc 若是 CRLF，cd 会带上 \r，NIDAS 直接起不来。）
 * text=auto eol=lf
 *.lua text eol=lf
 *.man text eol=lf
@@ -7,17 +8,5 @@
 *.png binary
 *.tar binary
 
-# 下面这些只在仓库里有用，不进游戏安装包。
-# dist/NIDAS.tar 由 git archive 生成，自己不能被自己打包。
-tar-exclude.txt export-ignore
-.gitignore export-ignore
-.gitattributes export-ignore
-.github export-ignore
-.vs export-ignore
-devtools export-ignore
-dist export-ignore
-*.md export-ignore
-*.png export-ignore
-*.sqlite export-ignore
-settings export-ignore
-*.tar export-ignore
+# 安装包里放什么由 tar-exclude.txt 决定（GNU tar 打包），这里不再重复声明，
+# 免得两处规则不一致 —— 曾经因为两套规则不同步漏掉整个 modules/tools。
