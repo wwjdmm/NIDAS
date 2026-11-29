@@ -5,18 +5,20 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-ROOT=$(pwd)
-TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
+BUILD=".dist-build"
 
-git -c core.autocrlf=false clone -q "$ROOT" "$TMP/build"
-mkdir -p "$TMP/build/dist"
-(cd "$TMP/build" && tar -cf dist/NIDAS.tar --exclude-from=tar-exclude.txt .shrc *)
+rm -rf "$BUILD"
+# 关掉 autocrlf，避免把 CRLF 打进包（OpenOS 解析 Lua 会直接报错）
+git -c core.autocrlf=false clone -q . "$BUILD"
 
-mkdir -p "$ROOT/dist"
-cp "$TMP/build/dist/NIDAS.tar" "$ROOT/dist/NIDAS.tar"
+mkdir -p "$BUILD/dist"
+(cd "$BUILD" && tar -cf dist/NIDAS.tar --exclude-from=tar-exclude.txt .shrc *)
 
-COUNT=$(tar -tf "$ROOT/dist/NIDAS.tar" | wc -l)
-SIZE=$(du -h "$ROOT/dist/NIDAS.tar" | cut -f1)
+mkdir -p dist
+cp "$BUILD/dist/NIDAS.tar" dist/NIDAS.tar
+rm -rf "$BUILD"
+
+COUNT=$(tar -tf dist/NIDAS.tar | wc -l)
+SIZE=$(du -h dist/NIDAS.tar | cut -f1)
 echo "dist/NIDAS.tar 已生成：${SIZE}，${COUNT} 个文件"
 echo "记得 git add -f dist/NIDAS.tar 再提交（.gitignore 里忽略了 *.tar）"
