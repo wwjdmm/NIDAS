@@ -1,4 +1,4 @@
-# OpenOS 按字节读取脚本，CRLF 会让 Lua 直接报错，所以统一 LF。
+# 统一 LF：仓库内的脚本一律按 Unix 行尾保存，避免 Windows 上编辑后混进 CRLF。
 * text=auto eol=lf
 *.lua text eol=lf
 *.man text eol=lf
@@ -6,3 +6,18 @@
 
 *.png binary
 *.tar binary
+
+# 下面这些只在仓库里有用，不进游戏安装包。
+# dist/NIDAS.tar 由 git archive 生成，自己不能被自己打包。
+tar-exclude.txt export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+.github export-ignore
+.vs export-ignore
+devtools export-ignore
+dist export-ignore
+*.md export-ignore
+*.png export-ignore
+*.sqlite export-ignore
+settings export-ignore
+*.tar export-ignore
