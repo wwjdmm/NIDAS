@@ -10,13 +10,22 @@
 
 # **Installation**
 
-游戏内（OpenOS 终端）执行：
+游戏内（OpenOS 终端）执行下面**任意一条**，能下下来就行：
 
 ```shell
+# 国内推荐：走 ghproxy 镜像
+wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
+
+# 备选：jsDelivr CDN
+wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@master/setup.lua && setup
+
+# 直连 GitHub（海外或能上 github 的网络）
 wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 ```
 
-脚本会自动：下载 `tar` → 从 Releases 取 `NIDAS.tar` → 解包到 `/home/NIDAS` → 替换 `boot.lua`、`profile.lua` → 重启。
+脚本会自动：下载 `tar` → 取 `NIDAS.tar` → 解包到 `/home/NIDAS` → 替换 `boot.lua`、`profile.lua` → 重启。
+每一步都会依次尝试 GitHub 原站和 ghproxy / ghfast / jsDelivr 三个镜像，并且会**校验拿到的内容不是网页**
+（OpenOS 的 `wget` 不检查状态码，被拦截时会把跳转页、认证页当成功存下来，这是最常见的安装失败原因）。
 升级时保留 `settings/` 目录，配置不会丢。
 
 ## 把这个仓库发布到你自己的 GitHub 账号
@@ -57,15 +66,30 @@ git ghpush origin master
 
 ## 常见问题
 
+**`unexpected symbol near '<'`（`setup.lua:1` 或 `setup:1`）**
+
+存下来的不是脚本，是网页。OpenOS 的 `wget.lua` 只看连接是否成功、**不检查 HTTP 状态码**，
+所以域名被劫持、被网关拦截、或服务器返回 302 跳转页时，它都会写进文件并打印 `Downloading... success.`。
+先确认拿到的是什么：
+
+```shell
+head -n 3 /home/setup.lua
+```
+
+看到 `<!DOCTYPE html>` 就换安装命令里的镜像（ghproxy / jsDelivr 任选），换完删掉坏的再下：
+
+```shell
+rm /home/setup.lua
+wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@master/setup.lua
+head -n 1 /home/setup.lua     # 应该是 -- NIDAS installer for OpenOS / OpenComputers
+setup
+```
+
 **`HTTP request failed: /bin/wget.lua:72: Connection reset`**
 
-游戏内的 HTTP 客户端比较老，网络质量差或被墙时会在 TLS 握手阶段被重置。依次尝试：
-
-- 多重试几次，或换个时间/网络（OC 的请求走游戏所在机器的网络）。
-- 确认电脑装了 Internet Card，且 OpenOS 版本不太旧（`wget` 需要 HTTPS 支持）。
-- 仍然失败时，可以套一个 GitHub 加速前缀，例如
-  `wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup`
-  （只是把下载地址换个入口，仓库内容不用改）。
+TLS 握手或读响应时被重置，多半是网络出口把 GitHub 相关域名拦了。直接换镜像即可，脚本本身会依次回退。
+如果换了镜像还不行，检查游戏那台机器的 hosts 文件里有没有把 `github.com` / `raw.githubusercontent.com`
+指向 `127.0.0.1` 的行——有的话 Java 会连本机，永远拿不到内容（浏览器走 DoH 时不受影响，容易误判"网络是好的"）。
 
 **改完代码后游戏里没提示更新**
 

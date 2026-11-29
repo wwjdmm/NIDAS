@@ -1,21 +1,47 @@
 -- NIDAS installer for OpenOS / OpenComputers
 --
--- In game, paste this into the OpenOS terminal:
---   wget -f https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/NIDAS/master/setup.lua && setup
+-- In game, paste this into the OpenOS terminal (pick whichever line downloads):
+--   wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
+--   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@master/setup.lua
+--   wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
+-- then run: setup
 --
 -- Optional arguments:
 --   setup dev    -> install the build published from the dev branch (prerelease)
 --   setup test   -> install the build published from the test branch (prerelease)
 --
--- The three constants below are the only place where the download location is
--- configured. tools/configure.sh rewrites them for you.
+-- OpenOS' wget does not check the HTTP status code: a redirect page, a blocked
+-- page or a captive portal all end up on disk looking like a successful
+-- download. Every file fetched here is therefore sanity checked (an HTML body
+-- is rejected) and several mirrors are tried in order.
 
 local REPO_OWNER = "wwjdmm"
 local REPO_NAME = "NIDAS"
 local REPO_BRANCH = "master"
 
-local RAW_BASE = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
-local RELEASE_BASE = "https://github.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/releases/"
+local RAW_GITHUB = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
+local JSDELIVR = "https://cdn.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_BRANCH .. "/"
+
+-- Tried in order for the small files. github.com is first because it is the
+-- canonical source and works outside mainland China; the rest are mirrors that
+-- keep working where raw.githubusercontent.com is unreachable.
+local MIRRORS = {
+    RAW_GITHUB,
+    "https://ghproxy.net/" .. RAW_GITHUB,
+    "https://ghfast.top/" .. RAW_GITHUB,
+    JSDELIVR
+}
+
+local RELEASE_GITHUB = "https://github.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/releases/"
+local ARCHIVE_LATEST = RELEASE_GITHUB .. "latest/download/NIDAS.tar"
+
+local function archiveMirrors(url)
+    return {
+        url,
+        "https://ghproxy.net/" .. url,
+        "https://ghfast.top/" .. url
+    }
+end
 
 local shell = require("shell")
 local filesystem = require("filesystem")
@@ -30,10 +56,11 @@ local colorError = 0xFF0000
 local colorDark = 0x181818
 local colorText = 0xFFFFFF
 
--- Draws text horizontally centred on the screen. OpenOS only renders ASCII, so
--- every message in this file is plain English on purpose.
+-- OpenOS only renders ASCII, so every message in this file is plain English on
+-- purpose. Long lines are clipped to the screen width.
 local function center(y, text)
-    gpu.set(math.max(1, math.floor(width / 2 - #text / 2)), y, text)
+    local clipped = tostring(text):sub(1, width - 2)
+    gpu.set(math.max(1, math.floor(width / 2 - #clipped / 2)), y, clipped)
 end
 
 local function clearLine(y)
@@ -42,17 +69,30 @@ end
 
 local function fail(title, detail)
     gpu.setForeground(colorError)
+    clearLine(height / 2)
     center(height / 2, title)
     if detail then
-        local text = tostring(detail):gsub("^.-:%d+: ", "")
-        center(height / 2 + 1, text:sub(1, width - 2))
+        clearLine(height / 2 + 1)
+        center(height / 2 + 1, detail)
     end
     gpu.setForeground(colorText)
 end
 
--- Downloads url to path. The file is written to a temporary name first so a
+-- True when the file starts with "<", i.e. an HTML error or portal page got
+-- saved instead of the real payload.
+local function looksLikeHtml(path)
+    local handle = io.open(path, "r")
+    if not handle then
+        return true
+    end
+    local head = handle:read(64) or ""
+    handle:close()
+    head = head:gsub("^%s+", "")
+    return head:sub(1, 1) == "<"
+end
+
+-- Downloads url to path. The body is written to a temporary name first so a
 -- failed transfer never destroys a working copy that is already installed.
--- Returns true when path holds a complete file afterwards.
 local function download(url, path)
     local tmp = path .. ".tmp"
     if filesystem.exists(tmp) then
@@ -75,7 +115,33 @@ local function download(url, path)
         filesystem.copy(tmp, path)
         filesystem.remove(tmp)
     end
-    return filesystem.exists(path) and true or false
+    if not filesystem.exists(path) or looksLikeHtml(path) then
+        if filesystem.exists(path) then
+            filesystem.remove(path)
+        end
+        return false
+    end
+    return true
+end
+
+-- Tries every mirror for the given relative path and returns the base that
+-- worked, or nil when all of them failed.
+local function fetch(relativePath, destination)
+    for _, base in ipairs(MIRRORS) do
+        if download(base .. relativePath, destination) then
+            return base
+        end
+    end
+    return nil
+end
+
+local function fetchArchive(url, destination)
+    for _, mirror in ipairs(archiveMirrors(url)) do
+        if download(mirror, destination) then
+            return mirror
+        end
+    end
+    return nil
 end
 
 gpu.fill(1, 1, width, height, " ")
@@ -87,27 +153,27 @@ gpu.set(width / 2 - 7, height / 2 - 2, "Updating NIDAS")
 gpu.setForeground(colorText)
 
 -- tar is not part of OpenOS, so it is shipped in this repository and pulled
--- from the raw file endpoint before the archive can be unpacked.
+-- before the archive can be unpacked.
 center(height / 2 - 1, "Fetching tools")
-if not download(RAW_BASE .. "vendor/tar.man", "/usr/man/tar.man") then
-    fail("Cannot download tar.man", RAW_BASE .. "vendor/tar.man")
+if not fetch("vendor/tar.man", "/usr/man/tar.man") then
+    fail("Cannot download tar.man", "all mirrors failed")
     return
 end
-if not download(RAW_BASE .. "vendor/tar.lua", "/bin/tar.lua") then
-    fail("Cannot download tar.lua", RAW_BASE .. "vendor/tar.lua")
+if not fetch("vendor/tar.lua", "/bin/tar.lua") then
+    fail("Cannot download tar.lua", "all mirrors failed")
     return
 end
 
 local arg = {...}
 local archive
 if arg[1] == "dev" or arg[1] == "staging" then
-    archive = RELEASE_BASE .. "download/auto-release-dev/NIDAS.tar"
+    archive = RELEASE_GITHUB .. "download/auto-release-dev/NIDAS.tar"
 elseif arg[1] == "test" then
-    archive = RELEASE_BASE .. "download/auto-release-test/NIDAS.tar"
+    archive = RELEASE_GITHUB .. "download/auto-release-test/NIDAS.tar"
 else
     -- "latest" always resolves to the newest non-prerelease release, so this URL
     -- keeps working no matter how often you rebuild.
-    archive = RELEASE_BASE .. "latest/download/NIDAS.tar"
+    archive = ARCHIVE_LATEST
 end
 
 local workDir = "/home/NIDAS/"
@@ -135,7 +201,7 @@ local successful, failure =
         filesystem.makeDirectory(workDir)
 
         center(height / 2 - 1, "Downloading . . .")
-        if not download(archive, workDir .. "NIDAS.tar") then
+        if not fetchArchive(archive, workDir .. "NIDAS.tar") then
             error("cannot download NIDAS.tar")
         end
         clearLine(height / 2 - 1)
@@ -176,6 +242,5 @@ local successful, failure =
 
 if not successful then
     clearLine(height / 2 - 1)
-    clearLine(height / 2)
     fail("Update failed", failure)
 end

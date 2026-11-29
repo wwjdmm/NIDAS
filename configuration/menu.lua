@@ -346,7 +346,7 @@ end
 local function updateAvailable()
     local version = require("nidas_version")
     require("shell").execute(
-        "wget https://raw.githubusercontent.com/wwjdmm/NIDAS/master/nidas_version.lua /home/NIDAS/available_version.lua -f -q"
+        "wget https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/nidas_version.lua /home/NIDAS/available_version.lua -f -q"
     )
     -- A failed download must not break the settings menu, so the version file is
     -- loaded defensively: no network simply means "no update available".
