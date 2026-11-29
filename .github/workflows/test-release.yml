@@ -23,16 +23,13 @@ jobs:
         run: tar -cvf NIDAS.tar --exclude-from=tar-exclude.txt .shrc *
 
       - name: Build module archives
-        id: modules
         run: |
-          list=""
           mkdir -p .build
           for dir in modules/*/; do
             name=$(basename "$dir")
             tar -cvf ".build/$name.tar" --exclude-from=tar-exclude.txt -C modules "$name"
-            list="$list .build/$name.tar"
           done
-          echo "files=$list" >> "$GITHUB_OUTPUT"
+          ls -l .build
 
       - name: Extract branch name
         id: branch
@@ -44,7 +41,10 @@ jobs:
           tag_name: auto-release-${{ steps.branch.outputs.name }}
           name: auto-release-${{ steps.branch.outputs.name }}
           prerelease: true
-          files: NIDAS.tar ${{ steps.modules.outputs.files }}
+          # 一行一个路径；通配符由 action 自己展开
+          files: |
+            NIDAS.tar
+            .build/*.tar
           fail_on_unmatched_files: false
           body: |
             由 ${{ steps.branch.outputs.name }} 分支自动构建的测试版本，可能不稳定。

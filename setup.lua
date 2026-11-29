@@ -50,25 +50,32 @@ local function fail(title, detail)
     gpu.setForeground(colorText)
 end
 
--- Downloads url into directory and returns the local file name, or nil when the
--- download did not produce a usable file.
-local function download(url, directory)
-    local name = url:match("([^/?]+)$")
-    local target = directory .. "/" .. name
-    if filesystem.exists(target) then
-        filesystem.remove(target)
+-- Downloads url to path. The file is written to a temporary name first so a
+-- failed transfer never destroys a working copy that is already installed.
+-- Returns true when path holds a complete file afterwards.
+local function download(url, path)
+    local tmp = path .. ".tmp"
+    if filesystem.exists(tmp) then
+        filesystem.remove(tmp)
     end
-    shell.setWorkingDirectory(directory)
-    shell.execute("wget -fq " .. url)
-    if not filesystem.exists(target) then
-        return nil
+    shell.execute("wget -fq " .. url .. " " .. tmp)
+    if not filesystem.exists(tmp) then
+        return false
     end
-    local ok, size = pcall(filesystem.size, target)
+    local ok, size = pcall(filesystem.size, tmp)
     if ok and type(size) == "number" and size <= 0 then
-        filesystem.remove(target)
-        return nil
+        filesystem.remove(tmp)
+        return false
     end
-    return name
+    if filesystem.exists(path) then
+        filesystem.remove(path)
+    end
+    pcall(filesystem.rename, tmp, path)
+    if not filesystem.exists(path) then
+        filesystem.copy(tmp, path)
+        filesystem.remove(tmp)
+    end
+    return filesystem.exists(path) and true or false
 end
 
 gpu.fill(1, 1, width, height, " ")
@@ -82,11 +89,11 @@ gpu.setForeground(colorText)
 -- tar is not part of OpenOS, so it is shipped in this repository and pulled
 -- from the raw file endpoint before the archive can be unpacked.
 center(height / 2 - 1, "Fetching tools")
-if not download(RAW_BASE .. "vendor/tar.man", "/usr/man") then
+if not download(RAW_BASE .. "vendor/tar.man", "/usr/man/tar.man") then
     fail("Cannot download tar.man", RAW_BASE .. "vendor/tar.man")
     return
 end
-if not download(RAW_BASE .. "vendor/tar.lua", "/bin") then
+if not download(RAW_BASE .. "vendor/tar.lua", "/bin/tar.lua") then
     fail("Cannot download tar.lua", RAW_BASE .. "vendor/tar.lua")
     return
 end
@@ -128,7 +135,7 @@ local successful, failure =
         filesystem.makeDirectory(workDir)
 
         center(height / 2 - 1, "Downloading . . .")
-        if not download(archive, workDir) then
+        if not download(archive, workDir .. "NIDAS.tar") then
             error("cannot download NIDAS.tar")
         end
         clearLine(height / 2 - 1)
