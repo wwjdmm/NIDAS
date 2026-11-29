@@ -14,7 +14,7 @@
 
 ```shell
 # 推荐：jsDelivr，按 tag 取（tag 是新的，不会被 CDN 的旧缓存挡住）
-wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.60/setup.lua && setup
+wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.61/setup.lua && setup
 
 # 备选：ghproxy 镜像（有几分钟缓存）
 wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
@@ -24,7 +24,7 @@ wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 ```
 
 > **不要用 `@master`**：jsDelivr 对分支名有约 12 小时的解析缓存，可能一直发很旧的版本。
-> 用 `@v1.60` 这种 tag 地址，第一次请求就回源，内容也不会变。
+> 用 `@v1.61` 这种 tag 地址，第一次请求就回源，内容也不会变。
 
 下完之后先确认拿到的是脚本而不是网页，再执行：
 
@@ -44,7 +44,7 @@ setup
 2. 在本目录把占位符换成你的用户名（同时会把 `origin` 指向新仓库），然后推上去：
 
     ```shell
-    bash tools/configure.sh 你的GitHub用户名
+    bash devtools/configure.sh 你的GitHub用户名
     git add -A
     git commit -m "指向我的 GitHub 仓库"
     git push -u origin master
@@ -66,7 +66,7 @@ OpenOS 自带的 `wget` 不能携带自定义请求头，而 GitHub 私有仓库
 # 1. 改版本号：nidas_version.lua 里 1.60 -> 1.61
 # 2. 同步两处引用：setup.lua 的 REPO_REF = "v1.61"，本文件上面的 @v1.61
 git add -A && git commit -m "说明"      # 3. 先提交源码
-bash tools/build-dist.sh                # 4. 重新生成 dist/NIDAS.tar
+bash devtools/build-dist.sh                # 4. 重新生成 dist/NIDAS.tar
 git add -f dist/NIDAS.tar && git commit -m "dist: 同步 v1.61"
 git ghpush origin master                # 5. 推送，CI 会打 tag 并生成 release
 ```
