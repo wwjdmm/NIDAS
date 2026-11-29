@@ -1,8 +1,8 @@
 -- NIDAS installer for OpenOS / OpenComputers
 --
 -- In game, paste this into the OpenOS terminal (pick whichever line downloads):
+--   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.60/setup.lua
 --   wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
---   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@master/setup.lua
 --   wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
 -- then run: setup
 --
@@ -19,17 +19,24 @@ local REPO_OWNER = "wwjdmm"
 local REPO_NAME = "NIDAS"
 local REPO_BRANCH = "master"
 
-local RAW_GITHUB = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
-local JSDELIVR = "https://cdn.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_BRANCH .. "/"
+-- jsDelivr resolves a branch name behind a ~12 hour cache, which means @master
+-- can keep serving a weeks-old copy long after you pushed a fix. A release tag
+-- that was never requested before is served immediately and can not go stale,
+-- so jsDelivr is addressed by tag. Keep this value in sync with
+-- nidas_version.lua (v + the version) when publishing.
+local REPO_REF = "v1.60"
 
--- Tried in order for the small files. ghproxy comes first because this fork is
--- hosted for a network where raw.githubusercontent.com is hijacked or blocked;
--- github.com stays in the list for everyone else.
+local RAW_GITHUB = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
+local JSDELIVR = "https://cdn.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_REF .. "/"
+
+-- Tried in order. jsDelivr first: it is the endpoint that actually answers from
+-- this network. ghproxy/ghfast are fallbacks, github.com comes last because its
+-- name is commonly hijacked here.
 local MIRRORS = {
+    JSDELIVR,
     "https://ghproxy.net/" .. RAW_GITHUB,
     "https://ghfast.top/" .. RAW_GITHUB,
-    RAW_GITHUB,
-    JSDELIVR
+    RAW_GITHUB
 }
 
 local RELEASE_GITHUB = "https://github.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/releases/"
@@ -45,9 +52,9 @@ local function archiveMirrors(primary)
         table.insert(mirrors, primary)
         table.insert(mirrors, "https://ghproxy.net/" .. primary)
     end
+    table.insert(mirrors, JSDELIVR .. ARCHIVE_PATH)
     table.insert(mirrors, "https://ghproxy.net/" .. RAW_GITHUB .. ARCHIVE_PATH)
     table.insert(mirrors, "https://ghfast.top/" .. RAW_GITHUB .. ARCHIVE_PATH)
-    table.insert(mirrors, JSDELIVR .. ARCHIVE_PATH)
     table.insert(mirrors, RAW_GITHUB .. ARCHIVE_PATH)
     return mirrors
 end

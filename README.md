@@ -13,15 +13,18 @@
 游戏内（OpenOS 终端）执行下面**任意一条**，能下下来就行：
 
 ```shell
-# 国内推荐：ghfast 镜像（不缓存，始终是最新提交）
-wget -f https://ghfast.top/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
+# 推荐：jsDelivr，按 tag 取（tag 是新的，不会被 CDN 的旧缓存挡住）
+wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.60/setup.lua && setup
 
-# 备选：ghproxy（有几分钟缓存）
+# 备选：ghproxy 镜像（有几分钟缓存）
 wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 
 # 直连 GitHub（海外或能上 github 的网络）
 wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 ```
+
+> **不要用 `@master`**：jsDelivr 对分支名有约 12 小时的解析缓存，可能一直发很旧的版本。
+> 用 `@v1.60` 这种 tag 地址，第一次请求就回源，内容也不会变。
 
 下完之后先确认拿到的是脚本而不是网页，再执行：
 
@@ -57,11 +60,15 @@ OpenOS 自带的 `wget` 不能携带自定义请求头，而 GitHub 私有仓库
 
 ## 日常维护
 
-改完代码后改一下 `nidas_version.lua` 的版本号，然后：
+发一次版要走完下面五步（漏了第 2 步游戏里会一直拿到旧骨架，漏了第 4 步 jsDelivr 上的安装包会落后）：
 
 ```shell
-git add -A && git commit -m "说明"
-git ghpush origin master
+# 1. 改版本号：nidas_version.lua 里 1.60 -> 1.61
+# 2. 同步两处引用：setup.lua 的 REPO_REF = "v1.61"，本文件上面的 @v1.61
+git add -A && git commit -m "说明"      # 3. 先提交源码
+bash tools/build-dist.sh                # 4. 重新生成 dist/NIDAS.tar
+git add -f dist/NIDAS.tar && git commit -m "dist: 同步 v1.61"
+git ghpush origin master                # 5. 推送，CI 会打 tag 并生成 release
 ```
 
 `git ghpush` 是本仓库配置的别名，等价于
