@@ -13,14 +13,21 @@
 游戏内（OpenOS 终端）执行下面**任意一条**，能下下来就行：
 
 ```shell
-# 国内推荐：走 ghproxy 镜像
-wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
+# 国内推荐：ghfast 镜像（不缓存，始终是最新提交）
+wget -f https://ghfast.top/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 
-# 备选：jsDelivr CDN
-wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@master/setup.lua && setup
+# 备选：ghproxy（有几分钟缓存）
+wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 
 # 直连 GitHub（海外或能上 github 的网络）
 wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
+```
+
+下完之后先确认拿到的是脚本而不是网页，再执行：
+
+```shell
+head -n 1 /home/setup.lua    # 应该是 -- NIDAS installer for OpenOS / OpenComputers
+setup
 ```
 
 脚本会自动：下载 `tar` → 取 `NIDAS.tar` → 解包到 `/home/NIDAS` → 替换 `boot.lua`、`profile.lua` → 重启。
