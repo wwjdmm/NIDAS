@@ -1,7 +1,11 @@
 tar-exclude.txt
 *.tar
 .gitignore
+.gitattributes
 .github
+.vs
+tools
 *.md
 *.png
+*.sqlite
 settings

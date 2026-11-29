@@ -1,15 +1,63 @@
-# **NIDAS** - Networked Information Display &amp; Automation Software
+# **NIDAS** - Networked Information Display & Automation Software
+
     NIDAS runs as a program over the OpenOS shell.
 
     The program is mostly developed for use with the GregTech: New Horizons modpack.
 
-Check out [our wiki](https://github.com/S4mpsa/NIDAS/wiki) for more information!
+> 本仓库是 [S4mpsa/NIDAS](https://github.com/S4mpsa/NIDAS) 的个人维护版。
+> 安装脚本已改为从本仓库的 GitHub Releases 拉取，**不再依赖 gitee**：
+> `tar.man` / `tar.lua` 两个依赖也已放进 `vendor/`，原作者的 gitee 仓库挂掉也不影响安装。
 
 # **Installation**
-* Download and run the `setup` file from the OC shell:
+
+游戏内（OpenOS 终端）执行：
+
+```shell
+wget -f https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/NIDAS/master/setup.lua && setup
+```
+
+脚本会自动：下载 `tar` → 从 Releases 取 `NIDAS.tar` → 解包到 `/home/NIDAS` → 替换 `boot.lua`、`profile.lua` → 重启。
+升级时保留 `settings/` 目录，配置不会丢。
+
+## 把这个仓库发布到你自己的 GitHub 账号
+
+1. 在 GitHub 新建一个**空仓库**（不要勾选 README / .gitignore / license），名字用 `NIDAS`，可见性选 Public。
+2. 在本目录把占位符换成你的用户名，然后推上去：
+
     ```shell
-    wget -f https://gitee.com/AdminXiaoMai/NIDAS/raw/master/setup.lua && setup
+    bash tools/configure.sh 你的GitHub用户名
+    git remote set-url origin https://github.com/你的GitHub用户名/NIDAS.git
+    git add -A
+    git commit -m "改为从 GitHub 安装"
+    git push -u origin master
     ```
+
+3. 打开仓库的 **Actions** 页，等 `CI-master` 跑完；**Releases** 里出现 `NIDAS.tar` 后，上面的 `wget` 命令就能用了。
+
+## 为什么仓库必须是 Public
+
+OpenOS 自带的 `wget` 不能携带自定义请求头，而 GitHub 私有仓库的 raw / release 链接一律要求 `Authorization` 头，
+所以仓库设为 Private 后，游戏内只会拿到 404 或空文件。NIDAS 本身是 GPLv3 开源项目、不含任何密钥，
+"私人"体现在仓库属于你自己、与上游彻底解耦，而不是访问控制。
+
+## 常见问题
+
+**`HTTP request failed: /bin/wget.lua:72: Connection reset`**
+
+游戏内的 HTTP 客户端比较老，网络质量差或被墙时会在 TLS 握手阶段被重置。依次尝试：
+
+- 多重试几次，或换个时间/网络（OC 的请求走游戏所在机器的网络）。
+- 确认电脑装了 Internet Card，且 OpenOS 版本不太旧（`wget` 需要 HTTPS 支持）。
+- 仍然失败时，可以套一个 GitHub 加速前缀，例如
+  `wget -f https://ghproxy.net/https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/NIDAS/master/setup.lua && setup`
+  （只是把下载地址换个入口，仓库内容不用改）。
+
+**改完代码后游戏里没提示更新**
+
+版本比较读的是 `nidas_version.lua`，发版前把里面的号往上加（比如 `1.58` → `1.59`），
+`CI-master` 才会生成新的 release tag。
+
+Check out [our wiki](https://github.com/S4mpsa/NIDAS/wiki) for more information!
 
 # **Main Features**
 ## **AR HUD (OpenGlasses)**
@@ -19,7 +67,6 @@ Check out [our wiki](https://github.com/S4mpsa/NIDAS/wiki) for more information!
   * Current capacity
   * Input / Output rate
   * Time to full or empty based on the rate.
-
 ### **Toolbar decoration**
 * Provides an overlay for the toolbar, displaying both the in game time and real world time.
 

@@ -1,37 +1,43 @@
-# This is a basic workflow to help you get started with Actions
-
 name: CI-master
 
-# Controls when the action will run.
-on:
-  # Triggers the workflow on push events on the develop branch
+# 每次 master 有提交，就打包一份 NIDAS.tar 并挂到 release 上。
+# setup.lua 通过 .../releases/latest/download/NIDAS.tar 取这个包，
+# 所以 release 一旦生成，游戏里的安装命令就长期有效。
 
+on:
   push:
+    branches:
+      - master
     tags-ignore:
       - 'auto-release*'
+  workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: write
+
 jobs:
-  # This workflow contains a single job called "build"
   build:
-    # The type of runner that the job will run on
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Checkout
-        uses: actions/checkout@v2
-      - name: Build
-        run: tar -cvf NIDAS.tar .shrc --exclude-from=tar-exclude.txt *
-      - name: Extract branch name
-        shell: bash
-        run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
-        id: get_branch_name
-      - uses: meeDamian/github-release@v2.0.3
+        uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: echo "value=$(grep -o '"[^"]*"' nidas_version.lua | tr -d '"')" >> "$GITHUB_OUTPUT"
+
+      - name: Build NIDAS.tar
+        run: tar -cvf NIDAS.tar --exclude-from=tar-exclude.txt .shrc *
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
         with:
-          token: ${{ secrets.RELEASE_SECRET }}
+          tag_name: v${{ steps.version.outputs.value }}
+          name: v${{ steps.version.outputs.value }}
+          make_latest: true
           prerelease: false
-          gzip: false
           files: NIDAS.tar
-          allow_override: true
+          fail_on_unmatched_files: true
+          body: |
+            由 master 分支自动构建。游戏内安装：
+            wget -f https://raw.githubusercontent.com/${{ github.repository }}/master/setup.lua && setup

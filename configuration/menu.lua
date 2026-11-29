@@ -346,10 +346,14 @@ end
 local function updateAvailable()
     local version = require("nidas_version")
     require("shell").execute(
-        "wget https://gitee.com/AdminXiaoMai/NIDAS/raw/master/nidas_version.lua /home/NIDAS/available_version.lua -f -q"
+        "wget https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/NIDAS/master/nidas_version.lua /home/NIDAS/available_version.lua -f -q"
     )
-    local availableVersion = require("available_version")
-    if tonumber(version) < tonumber(availableVersion) then
+    -- A failed download must not break the settings menu, so the version file is
+    -- loaded defensively: no network simply means "no update available".
+    local loaded, availableVersion = pcall(require, "available_version")
+    local current = tonumber(version)
+    local available = loaded and tonumber(availableVersion)
+    if current and available and current < available then
         return true
     end
     return false

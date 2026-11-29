@@ -1,0 +1,8 @@
+# OpenOS 按字节读取脚本，CRLF 会让 Lua 直接报错，所以统一 LF。
+* text=auto eol=lf
+*.lua text eol=lf
+*.man text eol=lf
+*.sh text eol=lf
+
+*.png binary
+*.tar binary
