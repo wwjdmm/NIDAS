@@ -47,10 +47,19 @@ sedi -E "s|https://raw\.githubusercontent\.com/[^/\"' ]+/[^/\"' ]+/[^/\"' ]+/nid
 sedi "s|YOUR_GITHUB_USERNAME|${OWNER}|g" README.md
 sedi -E "s|https://raw\.githubusercontent\.com/[^/\"' ]+/[^/\"' ]+/[^/\"' ]+/setup\.lua|${RAW}setup.lua|g" README.md
 
+# 4. 把 origin 指到你的新仓库（不在 git 仓库里就跳过）
+if git rev-parse --git-dir >/dev/null 2>&1; then
+    REMOTE="https://github.com/${OWNER}/${REPO}.git"
+    git remote set-url origin "$REMOTE" 2>/dev/null || git remote add origin "$REMOTE"
+fi
+
 echo "已写入："
 echo "  仓库      ${OWNER}/${REPO}"
 echo "  分支      ${BRANCH}"
 echo "  安装命令  wget -f ${RAW}setup.lua && setup"
+if git rev-parse --git-dir >/dev/null 2>&1; then
+    echo "  远端      $(git remote get-url origin 2>/dev/null)"
+fi
 
 if [ "$REPO" != "NIDAS" ] || [ "$BRANCH" != "master" ]; then
     echo

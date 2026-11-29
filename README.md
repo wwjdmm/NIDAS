@@ -22,13 +22,12 @@ wget -f https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/NIDAS/master/setu
 ## 把这个仓库发布到你自己的 GitHub 账号
 
 1. 在 GitHub 新建一个**空仓库**（不要勾选 README / .gitignore / license），名字用 `NIDAS`，可见性选 Public。
-2. 在本目录把占位符换成你的用户名，然后推上去：
+2. 在本目录把占位符换成你的用户名（同时会把 `origin` 指向新仓库），然后推上去：
 
     ```shell
     bash tools/configure.sh 你的GitHub用户名
-    git remote set-url origin https://github.com/你的GitHub用户名/NIDAS.git
     git add -A
-    git commit -m "改为从 GitHub 安装"
+    git commit -m "指向我的 GitHub 仓库"
     git push -u origin master
     ```
 
