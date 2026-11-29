@@ -9,9 +9,16 @@ BRANCH="${3:-master}"
 
 if [ -z "$OWNER" ]; then
     echo "用法: bash tools/configure.sh <github用户名> [仓库名] [分支]" >&2
-    echo "例如: bash tools/configure.sh qingyukun" >&2
+    echo "例如: bash tools/configure.sh yourname" >&2
     exit 1
 fi
+
+case "$REPO" in
+    */*)
+        echo "仓库名只写名字，不要带斜杠: $REPO" >&2
+        exit 1
+        ;;
+esac
 
 cd "$(dirname "$0")/.."
 
@@ -36,8 +43,9 @@ RAW="https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/"
 sedi -E "s|https://raw\.githubusercontent\.com/[^/\"' ]+/[^/\"' ]+/[^/\"' ]+/nidas_version\.lua|${RAW}nidas_version.lua|" \
     configuration/menu.lua
 
-# 3. README 里的占位符
+# 3. README 里的占位符与安装链接（按模式替换，重复执行也安全）
 sedi "s|YOUR_GITHUB_USERNAME|${OWNER}|g" README.md
+sedi -E "s|https://raw\.githubusercontent\.com/[^/\"' ]+/[^/\"' ]+/[^/\"' ]+/setup\.lua|${RAW}setup.lua|g" README.md
 
 echo "已写入："
 echo "  仓库      ${OWNER}/${REPO}"
