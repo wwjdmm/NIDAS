@@ -27,7 +27,7 @@ jobs:
         run: echo "value=$(grep -o '"[^"]*"' nidas_version.lua | tr -d '"')" >> "$GITHUB_OUTPUT"
 
       - name: Build NIDAS.tar
-        run: tar -cvf NIDAS.tar --exclude-from=tar-exclude.txt .shrc *
+        run: git archive --format=tar HEAD -o NIDAS.tar
 
       - name: Publish release
         uses: softprops/action-gh-release@v2

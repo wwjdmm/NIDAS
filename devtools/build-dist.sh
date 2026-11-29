@@ -1,22 +1,13 @@
 #!/usr/bin/env bash
-# 从当前提交(HEAD)重新生成 dist/NIDAS.tar。
-# 必须在源码改动已经 commit 之后运行：脚本用干净克隆来打包，保证里面的文件是 LF 行尾，
-# 未提交的改动不会被包含进去。
+# 从当前提交(HEAD)生成 dist/NIDAS.tar。
+# 用 git archive 而不是 tar：内容由 .gitattributes 里的 export-ignore 决定，
+# 行尾由 eol=lf 保证，也不需要先克隆一份到临时目录再删。
+# 注意：必须先 commit，未提交的改动不会进包。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-BUILD=".dist-build"
-
-rm -rf "$BUILD"
-# 关掉 autocrlf，避免把 CRLF 打进包（OpenOS 解析 Lua 会直接报错）
-git -c core.autocrlf=false clone -q . "$BUILD"
-
-mkdir -p "$BUILD/dist"
-(cd "$BUILD" && tar -cf dist/NIDAS.tar --exclude-from=tar-exclude.txt .shrc *)
-
 mkdir -p dist
-cp "$BUILD/dist/NIDAS.tar" dist/NIDAS.tar
-rm -rf "$BUILD"
+git archive --format=tar HEAD -o dist/NIDAS.tar
 
 COUNT=$(tar -tf dist/NIDAS.tar | wc -l)
 SIZE=$(du -h dist/NIDAS.tar | cut -f1)
