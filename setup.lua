@@ -33,14 +33,23 @@ local MIRRORS = {
 }
 
 local RELEASE_GITHUB = "https://github.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/releases/"
-local ARCHIVE_LATEST = RELEASE_GITHUB .. "latest/download/NIDAS.tar"
 
-local function archiveMirrors(url)
-    return {
-        url,
-        "https://ghproxy.net/" .. url,
-        "https://ghfast.top/" .. url
-    }
+-- The archive lives in the repository as well, so it can be fetched from the
+-- raw endpoints (plain 200, no redirect). GitHub's release download URLs answer
+-- with a 302 to another host, which is one more thing that can go wrong.
+local ARCHIVE_PATH = "dist/NIDAS.tar"
+
+local function archiveMirrors(primary)
+    local mirrors = {}
+    if primary then
+        table.insert(mirrors, primary)
+        table.insert(mirrors, "https://ghproxy.net/" .. primary)
+    end
+    table.insert(mirrors, "https://ghproxy.net/" .. RAW_GITHUB .. ARCHIVE_PATH)
+    table.insert(mirrors, "https://ghfast.top/" .. RAW_GITHUB .. ARCHIVE_PATH)
+    table.insert(mirrors, JSDELIVR .. ARCHIVE_PATH)
+    table.insert(mirrors, RAW_GITHUB .. ARCHIVE_PATH)
+    return mirrors
 end
 
 local shell = require("shell")
@@ -171,9 +180,9 @@ if arg[1] == "dev" or arg[1] == "staging" then
 elseif arg[1] == "test" then
     archive = RELEASE_GITHUB .. "download/auto-release-test/NIDAS.tar"
 else
-    -- "latest" always resolves to the newest non-prerelease release, so this URL
-    -- keeps working no matter how often you rebuild.
-    archive = ARCHIVE_LATEST
+    -- nil means "use dist/NIDAS.tar from the repository", which needs no
+    -- redirect and no published release.
+    archive = nil
 end
 
 local workDir = "/home/NIDAS/"
