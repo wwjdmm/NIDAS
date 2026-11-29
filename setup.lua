@@ -10,7 +10,7 @@
 -- The three constants below are the only place where the download location is
 -- configured. tools/configure.sh rewrites them for you.
 
-local REPO_OWNER = "YOUR_GITHUB_USERNAME"
+local REPO_OWNER = "wwjdmm"
 local REPO_NAME = "NIDAS"
 local REPO_BRANCH = "master"
 

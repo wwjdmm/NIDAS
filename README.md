@@ -13,7 +13,7 @@
 游戏内（OpenOS 终端）执行：
 
 ```shell
-wget -f https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/NIDAS/master/setup.lua && setup
+wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 ```
 
 脚本会自动：下载 `tar` → 从 Releases 取 `NIDAS.tar` → 解包到 `/home/NIDAS` → 替换 `boot.lua`、`profile.lua` → 重启。
@@ -48,7 +48,7 @@ OpenOS 自带的 `wget` 不能携带自定义请求头，而 GitHub 私有仓库
 - 多重试几次，或换个时间/网络（OC 的请求走游戏所在机器的网络）。
 - 确认电脑装了 Internet Card，且 OpenOS 版本不太旧（`wget` 需要 HTTPS 支持）。
 - 仍然失败时，可以套一个 GitHub 加速前缀，例如
-  `wget -f https://ghproxy.net/https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/NIDAS/master/setup.lua && setup`
+  `wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup`
   （只是把下载地址换个入口，仓库内容不用改）。
 
 **改完代码后游戏里没提示更新**
