@@ -51,6 +51,21 @@ end
 function parser.percentage(number) return
     (math.floor(number * 1000) / 10) .. "%" end
 
+-- 估算文本在 OpenGlasses 上的显示宽度：ASCII 记 1 单位，CJK（UTF-8 多字节）记 2 单位。
+-- 用于按文字宽度反推位置；直接用 #（字节数）会把中文算得过宽。
+function parser.displayWidth(text)
+    local width = 0
+    for i = 1, #text do
+        local byte = text:byte(i)
+        if byte < 0x80 then
+            width = width + 1
+        elseif byte >= 0xC0 then
+            width = width + 2
+        end
+    end
+    return width
+end
+
 function parser.stripColors(string)
     return string.gsub(string, "§.", "")
 end

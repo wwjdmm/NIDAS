@@ -5,6 +5,7 @@ local screen = require("lib.utils.screen")
 local serialization = require("serialization")
 local states         = require("server.entities.states")
 local gui = require("lib.graphics.gui")
+local parser = require("lib.utils.parser")
 
 local notifications = {}
 local hudObjects = {}
@@ -29,7 +30,7 @@ local function notification(data, string, timeout, color, forceSlot)
     end
     if yModifier then
         local glasses = data.glasses
-        local width = 18 + #string * 4.8
+        local width = 18 + parser.displayWidth(string) * 4.8
         local y = startY + yModifier * 10
         local x = 0
         local stepSize = stepModifier * math.ceil(width / 30)
@@ -155,11 +156,11 @@ local function displayMaintenance(_, serializedData)
     for address, values in pairs(statusData) do
         if values.state.name == states.OFF.name then
             local displayString = values.name or address
-            displayedMachines[address] = notifications.addNotification(displayString .. " is disabled", nil, 0xFF0000)
+            displayedMachines[address] = notifications.addNotification(displayString .. " 已停用", nil, 0xFF0000)
             --Add location displaying here
         elseif values.state.name == states.BROKEN.name then
             local displayString = values.name or address
-            displayedMachines[address] = notifications.addNotification(displayString .. " requires maintenance", nil, gui.accentColor())
+            displayedMachines[address] = notifications.addNotification(displayString .. " 需要维护", nil, gui.accentColor())
             --Add location displaying here
         end
         if displayedMachines[address] then

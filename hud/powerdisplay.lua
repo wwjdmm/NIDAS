@@ -71,6 +71,15 @@ local energyData = {
 
 local energyUnit = "EU"
 
+-- OpenGlasses 的文字在坐标空间里每个字符约占 6 单位宽（文字 scale 固定为 1）。
+-- 右对齐的数字/文本用这个估算值反推起始 X，确保长数字不会溢出屏幕右缘。
+-- scale 参数用于那些用了 0.5 倍缩放的次要文字；宽度用 parser.displayWidth（中文算 2）。
+local function rightAnchor(text, x, w, margin, scale)
+    margin = margin or 30
+    scale = scale or 1
+    return math.max(x + 2, x + w - margin - 6 * scale * parser.displayWidth(text))
+end
+
 function powerDisplay.changeColor(glasses, backgroundColor, primaryColor, accentColor)
     local graphics = require("lib.graphics.graphics")
     for i = 1, #hudObjects do
@@ -156,7 +165,7 @@ local function createRightAlignedHud(hudObject, x, y, w, h, borderColor, primary
     hudObject.dynamic.maxEU = ar.text(hudObject.glasses, "", {x+2, y-9}, accentColor)
     hudObject.dynamic.percentage = ar.text(hudObject.glasses, "", {x+w/2-5, y-9}, accentColor)
     hudObject.dynamic.wirelessEU = ar.text(hudObject.glasses, "", {x+w/2-5 + 50, y-9}, primaryColor)
-    hudObject.dynamic.filltime = ar.text(hudObject.glasses, "Time to empty:", {x+40+hIO, y+2*hDivisor+hProgress+3}, colors.red, 0.7)
+    hudObject.dynamic.filltime = ar.text(hudObject.glasses, "排空时间", {x+40+hIO, y+2*hDivisor+hProgress+3}, colors.red, 0.7)
     hudObject.dynamic.fillrate = ar.text(hudObject.glasses, "", {x+w/2-10, y+2*hDivisor+hProgress+2}, borderColor)
     hudObject.dynamic.input = ar.text(hudObject.glasses, "", {x+7, y+2*hDivisor+hProgress}, primaryColor, 0.5)
     hudObject.dynamic.output = ar.text(hudObject.glasses, "", {x+1, y+2*hDivisor+hProgress + 6}, accentColor, 0.5)
@@ -239,7 +248,7 @@ local function createLeftAlignedHud(hudObject, x, y, w, h, borderColor, primaryC
     hudObject.dynamic.maxEU = ar.text(hudObject.glasses, "", {x+w-90, y-9}, accentColor)
     hudObject.dynamic.percentage = ar.text(hudObject.glasses, "", {x+w/2-5, y-9}, accentColor)
     hudObject.dynamic.wirelessEU = ar.text(hudObject.glasses, "", {x+w/2-5 + 50, y-9}, primaryColor)
-    hudObject.dynamic.filltime = ar.text(hudObject.glasses, "Time to empty:", {x+30+hIO, y+2*hDivisor+hProgress+3}, colors.red, 0.7)
+    hudObject.dynamic.filltime = ar.text(hudObject.glasses, "排空时间", {x+30+hIO, y+2*hDivisor+hProgress+3}, colors.red, 0.7)
     hudObject.dynamic.fillrate = ar.text(hudObject.glasses, "", {x+w/2-10, y+2*hDivisor+hProgress+2}, borderColor)
     hudObject.dynamic.input = ar.text(hudObject.glasses, "", {x+w - 45, y+2*hDivisor+hProgress}, primaryColor, 0.5)
     hudObject.dynamic.output = ar.text(hudObject.glasses, "", {x+w - 39, y+2*hDivisor+hProgress + 6}, accentColor, 0.5)
@@ -466,8 +475,8 @@ function powerDisplay.widget(glasses, data)
                         -- 右侧对齐：maxEU在左侧
                         hudObjects[i].dynamic.maxEU.setPosition(x+2, y-9)
                     else
-                        -- 左侧对齐：maxEU在右侧
-                        hudObjects[i].dynamic.maxEU.setPosition(x+w-30-(4.5*#parser.splitNumber(maxEU)), y-9)
+                        -- 左侧对齐：maxEU在右侧（按文本宽度反推，避免溢出）
+                        hudObjects[i].dynamic.maxEU.setPosition(rightAnchor(parser.splitNumber(maxEU).." "..energyUnit, x, w, 30), y-9)
                     end
                 end
             end
@@ -475,8 +484,8 @@ function powerDisplay.widget(glasses, data)
             -- 调整currentEU位置（非紧凑模式）
             if not compact and maxEU <= 9000000000000000000 then
                 if rightAlign then
-                    -- 右侧对齐：currentEU在右侧
-                    hudObjects[i].dynamic.currentEU.setPosition(x+w-30-(4.5*#parser.splitNumber(currentEU)), y-9)
+                    -- 右侧对齐：currentEU在右侧（按文本宽度反推，避免溢出）
+                    hudObjects[i].dynamic.currentEU.setPosition(rightAnchor(parser.splitNumber(currentEU).." "..energyUnit, x, w, 30), y-9)
                 else
                     -- 左侧对齐：currentEU在左侧
                     hudObjects[i].dynamic.currentEU.setPosition(x+2, y-9)
@@ -497,7 +506,7 @@ function powerDisplay.widget(glasses, data)
             end
             hudObjects[i].dynamic.fillrate.setPosition(x+w/2-18-(#hIOString*1.6), y+2*hDivisor+hProgress+2)
 			local nextUpdateIn = (energyData.updateInterval - energyData.intervalCounter) * 0.05  -- 0.05秒 per call
-			local nextUpdateText = string.format("Next: %.1fs", nextUpdateIn)
+			local nextUpdateText = string.format("下次更新：%.1f 秒", nextUpdateIn)
 			hudObjects[i].dynamic.nextUpdateText.setText(nextUpdateText)
 			
 			-- 计算并显示最大电压下的电流值
@@ -505,14 +514,20 @@ function powerDisplay.widget(glasses, data)
 			local maxCurrentString
 			if maxVoltageCurrent > 1 then
 				if compact then
-					maxCurrentString = string.format(parser.metricNumber(maxVoltageCurrent).."A MAX")
+					maxCurrentString = "峰值 " .. parser.metricNumber(maxVoltageCurrent) .. "A"
 				else
-					maxCurrentString = string.format("%.1fA MAX", maxVoltageCurrent)
+					maxCurrentString = string.format("峰值 %.1fA", maxVoltageCurrent)
 				end
 			else
-				maxCurrentString = string.format("%.0fmA MAX", maxVoltageCurrent * 1000)
+				maxCurrentString = string.format("峰值 %.0fmA", maxVoltageCurrent * 1000)
 			end
 			hudObjects[i].dynamic.maxVoltageCurrent.setText(maxCurrentString)
+
+			-- 右对齐模式下，右侧的次要文字也按宽度反推起始 X，避免超出屏幕
+			if rightAlign then
+				hudObjects[i].dynamic.nextUpdateText.setPosition(rightAnchor(nextUpdateText, x, w, 30, 0.5), y+2*hDivisor+hProgress)
+				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(rightAnchor(maxCurrentString, x, w, 35, 0.5), y+2*hDivisor+hProgress + 5)
+			end
 
             if energyData.energyPerTick >= 0 then
                 hudObjects[i].dynamic.fillrate.setText("+"..hIOString.." "..energyUnit.."/t")
@@ -524,14 +539,14 @@ function powerDisplay.widget(glasses, data)
 
             if energyData.wirelessMode then
                 if energyData.minuteData.average < 0 then
-                    hudObjects[i].dynamic.input.setText("5m: " .. parser.metricNumber(energyData.minuteData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.input.setText("5分钟：" .. parser.metricNumber(energyData.minuteData.average) .. " " .. energyUnit.."/t")
                 else
-                    hudObjects[i].dynamic.input.setText("5m: +" .. parser.metricNumber(energyData.minuteData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.input.setText("5分钟：+" .. parser.metricNumber(energyData.minuteData.average) .. " " .. energyUnit.."/t")
                 end
                 if energyData.hourData.average < 0 then
-                    hudObjects[i].dynamic.output.setText("1h: " .. parser.metricNumber(energyData.hourData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.output.setText("1小时：" .. parser.metricNumber(energyData.hourData.average) .. " " .. energyUnit.."/t")
                 else
-                    hudObjects[i].dynamic.output.setText("1h: +" .. parser.metricNumber(energyData.hourData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.output.setText("1小时：+" .. parser.metricNumber(energyData.hourData.average) .. " " .. energyUnit.."/t")
                 end
             else
                 hudObjects[i].dynamic.input.setText("+" .. parser.metricNumber(energyData.input) .. " " .. energyUnit.."/t")
@@ -545,10 +560,10 @@ function powerDisplay.widget(glasses, data)
             else
                 if energyData.energyPerTick > 0 then
                     fillTime = math.floor((maxEU-currentEU)/(energyData.energyPerTick*20))
-                    fillTimeString = "Full: " .. time.format(math.abs(fillTime))
+                    fillTimeString = "充满：" .. time.format(math.abs(fillTime))
                 elseif energyData.energyPerTick < 0 then
                     fillTime = math.floor((currentEU)/(energyData.energyPerTick*20))
-                    fillTimeString = "Empty: " .. time.format(math.abs(fillTime))
+                    fillTimeString = "排空：" .. time.format(math.abs(fillTime))
                 else
                     fillTimeString = ""
                 end
@@ -562,10 +577,10 @@ function powerDisplay.widget(glasses, data)
             end
 
             if data.state == states.OFF then
-                hudObjects[i].dynamic.state.setText("Disabled")
+                hudObjects[i].dynamic.state.setText("已停用")
             else
                 if data.problems > 0 then
-                    hudObjects[i].dynamic.state.setText("Maintenance")
+                    hudObjects[i].dynamic.state.setText("需维护")
                 else
                     hudObjects[i].dynamic.state.setText("")
                 end

@@ -87,7 +87,7 @@ function fluidDisplay.widget(glasses, fluids, configuration)
                             if #max < 3 then 
                                 max = parser.metricNumber(fluid.max, "%."..tostring(3-#max).."f")
                             end
-                            local amountString = min.."L/" .. max.."L"
+                            local amountString = min.."升/" .. max.."升"
                             local percentage = math.min((1.0 - fluid.amount/fluid.max), 1.0)
                             local xTop = x + (w - x)*percentage
                             local xBot = x+hBar + (w - x)*percentage
@@ -135,7 +135,7 @@ function fluidDisplay.widget(glasses, fluids, configuration)
                     if #max < 3 then 
                         max = parser.metricNumber(fluid.max, "%."..tostring(3-#max).."f")
                     end 
-                    local amountString = min.."L/" .. max.."L"
+                    local amountString = min.."升/" .. max.."升"
                     local percentage = math.min((1.0 - fluid.amount/fluid.max), 1.0)
                     local xTop = w - displayWidth + (w - x)*percentage
                     local xBot = x+hBar + (w - x)*percentage

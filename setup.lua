@@ -1,7 +1,7 @@
 -- NIDAS installer for OpenOS / OpenComputers
 --
 -- In game, paste this into the OpenOS terminal (pick whichever line downloads):
---   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.64/setup.lua
+--   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.65/setup.lua
 --   wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
 --   wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
 -- then run: setup
@@ -24,7 +24,7 @@ local REPO_BRANCH = "master"
 -- that was never requested before is served immediately and can not go stale,
 -- so jsDelivr is addressed by tag. Keep this value in sync with
 -- nidas_version.lua (v + the version) when publishing.
-local REPO_REF = "v1.64"
+local REPO_REF = "v1.65"
 
 local RAW_GITHUB = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
 local JSDELIVR = "https://cdn.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_REF .. "/"

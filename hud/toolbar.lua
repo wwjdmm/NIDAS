@@ -251,7 +251,7 @@ function toolbar.widget(glasses)
     local year = math.floor(((((os.time() / 60) / 60) / 24) / 365) + 1)
     local date = math.floor((((os.time() / 60) / 60) / 24) - ((year - 1) * 365))
     local hours = timeString:sub(10, #timeString - 3)
-    timeString = hours .. " | " .. "Day " .. date .. " Year " .. year
+    timeString = hours .. " | " .. "第" .. date .. "天 第" .. year .. "年"
     
     -- 每100次更新请求一次实时时间
     if requestCounter == 100 then
@@ -309,7 +309,7 @@ function toolbar.widget(glasses)
                 local maxMemory = computer.totalMemory()
                 local usedMemory = maxMemory - computer.freeMemory()
                 hudObjects[i].dynamic.memory.setText(
-                    "Memory used: "..parser.percentage(usedMemory/maxMemory))
+                    "内存占用："..parser.percentage(usedMemory/maxMemory))
             end
         end
     end
