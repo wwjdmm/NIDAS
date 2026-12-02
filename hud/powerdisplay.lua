@@ -448,54 +448,38 @@ function powerDisplay.widget(glasses, data)
                 hudObjects[i].dynamic.energyBar.setVertex(4, barX4, y+hDivisor)
             end
 
-            -- 根据对齐模式更新文本位置
-            if compact then
-                if currentEU > 9000000000000000000 then
-                    hudObjects[i].dynamic.currentEU.setText(parser.metricNumber(currentEU))
-                else
-                    hudObjects[i].dynamic.currentEU.setText(string.format("%.2e " .. energyUnit, currentEU))
-                end
+            -- 计算 currentEU / maxEU 的显示文本
+            local currentEUString
+            if currentEU > 9000000000000000000 then
+                currentEUString = compact and parser.metricNumber(currentEU) or string.format("%.2e " .. energyUnit, currentEU)
             else
-                if currentEU > 9000000000000000000 then
-                    hudObjects[i].dynamic.currentEU.setText(string.format("%.2e " .. energyUnit, currentEU))
-                else
-                    hudObjects[i].dynamic.currentEU.setText(parser.splitNumber(currentEU).." "..energyUnit)
-                end
+                currentEUString = compact and string.format("%.2e " .. energyUnit, currentEU) or (parser.splitNumber(currentEU).." "..energyUnit)
             end
+            hudObjects[i].dynamic.currentEU.setText(currentEUString)
 
+            local maxEUString
             if maxEU > 9000000000000000000 then
-                hudObjects[i].dynamic.maxEU.setText(parser.metricNumber(maxEU))
-                if rightAlign then
-                    hudObjects[i].dynamic.maxEU.setPosition(x+2, y-9)  -- 右侧对齐时maxEU在左侧
+                maxEUString = parser.metricNumber(maxEU)
+            elseif compact then
+                maxEUString = string.format("%.2e " .. energyUnit, maxEU)
+            else
+                maxEUString = parser.splitNumber(maxEU).." "..energyUnit
+            end
+            hudObjects[i].dynamic.maxEU.setText(maxEUString)
+
+            -- 位置：右对齐时 maxEU 在左、currentEU 在右；左对齐则相反。
+            -- currentEU 始终按文本宽度 + 手动偏移定位（不再受 maxEU 大小限制）。
+            if rightAlign then
+                hudObjects[i].dynamic.maxEU.setPosition(x+2, y-9)
+                if compact then
+                    hudObjects[i].dynamic.currentEU.setPosition(clampX(x+w-32+currentEUOffset, x, w), y-9)
                 else
-                    hudObjects[i].dynamic.maxEU.setPosition(x+w-60, y-9)  -- 左侧对齐时在右侧
+                    hudObjects[i].dynamic.currentEU.setPosition(clampX(rightAnchor(currentEUString, x, w, 30)+currentEUOffset, x, w), y-9)
                 end
             else
-                if compact then
-                    hudObjects[i].dynamic.maxEU.setText(string.format("%.2e " .. energyUnit, maxEU))
-                else
-                    hudObjects[i].dynamic.maxEU.setText(parser.splitNumber(maxEU).." "..energyUnit)
-                end
-
+                hudObjects[i].dynamic.currentEU.setPosition(clampX(x+2+currentEUOffset, x, w), y-9)
                 if not compact then
-                    if rightAlign then
-                        -- 右侧对齐：maxEU在左侧
-                        hudObjects[i].dynamic.maxEU.setPosition(x+2, y-9)
-                    else
-                        -- 左侧对齐：maxEU在右侧（按文本宽度反推，避免溢出）
-                        hudObjects[i].dynamic.maxEU.setPosition(rightAnchor(parser.splitNumber(maxEU).." "..energyUnit, x, w, 30), y-9)
-                    end
-                end
-            end
-
-            -- 调整currentEU位置（非紧凑模式）
-            if not compact and maxEU <= 9000000000000000000 then
-                if rightAlign then
-                    -- 右侧对齐：currentEU在右侧（按文本宽度反推 + 手动偏移，避免溢出）
-                    hudObjects[i].dynamic.currentEU.setPosition(clampX(rightAnchor(parser.splitNumber(currentEU).." "..energyUnit, x, w, 30) + currentEUOffset, x, w), y-9)
-                else
-                    -- 左侧对齐：currentEU在左侧（带手动偏移）
-                    hudObjects[i].dynamic.currentEU.setPosition(clampX(x+2+currentEUOffset, x, w), y-9)
+                    hudObjects[i].dynamic.maxEU.setPosition(rightAnchor(maxEUString, x, w, 30), y-9)
                 end
             end
 
