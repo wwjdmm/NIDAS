@@ -80,6 +80,11 @@ local function rightAnchor(text, x, w, margin, scale)
     return math.max(x + 2, x + w - margin - 6 * scale * parser.displayWidth(text))
 end
 
+-- 把 X 坐标夹在控件范围内，配合用户的手动偏移使用。
+local function clampX(px, x, w)
+    return math.max(x + 2, math.min(x + w - 2, px))
+end
+
 function powerDisplay.changeColor(glasses, backgroundColor, primaryColor, accentColor)
     local graphics = require("lib.graphics.graphics")
     for i = 1, #hudObjects do
@@ -387,7 +392,8 @@ function powerDisplay.widget(glasses, data)
                 width           = 0,
                 heigth          = 29,
                 compactMode     = glasses[i][7] or false,
-                rightAlign      = glasses[i][8] or false
+                rightAlign      = glasses[i][8] or false,
+                currentEUOffset = glasses[i][9] or 0
             })
         end
     end
@@ -400,6 +406,7 @@ function powerDisplay.widget(glasses, data)
             local w = hudObjects[i].width
             local compact = (w < 250) or hudObjects[i].compactMode
             local rightAlign = hudObjects[i].rightAlign
+            local currentEUOffset = hudObjects[i].currentEUOffset or 0
 
             -- 计算位置 - 根据rightAlign配置决定
             local screenWidth = screen.size(hudObjects[i].resolution, hudObjects[i].scale)[1]
@@ -484,11 +491,11 @@ function powerDisplay.widget(glasses, data)
             -- 调整currentEU位置（非紧凑模式）
             if not compact and maxEU <= 9000000000000000000 then
                 if rightAlign then
-                    -- 右侧对齐：currentEU在右侧（按文本宽度反推，避免溢出）
-                    hudObjects[i].dynamic.currentEU.setPosition(rightAnchor(parser.splitNumber(currentEU).." "..energyUnit, x, w, 30), y-9)
+                    -- 右侧对齐：currentEU在右侧（按文本宽度反推 + 手动偏移，避免溢出）
+                    hudObjects[i].dynamic.currentEU.setPosition(clampX(rightAnchor(parser.splitNumber(currentEU).." "..energyUnit, x, w, 30) + currentEUOffset, x, w), y-9)
                 else
-                    -- 左侧对齐：currentEU在左侧
-                    hudObjects[i].dynamic.currentEU.setPosition(x+2, y-9)
+                    -- 左侧对齐：currentEU在左侧（带手动偏移）
+                    hudObjects[i].dynamic.currentEU.setPosition(clampX(x+2+currentEUOffset, x, w), y-9)
                 end
             end
 
