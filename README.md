@@ -14,7 +14,7 @@
 
 ```shell
 # 推荐：gcore.jsdelivr 镜像（快、稳，按 tag 取不会被旧缓存挡）
-wget -f https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@v1.79/setup.lua && setup
+wget -f https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@v1.80/setup.lua && setup
 
 # 备选：ghfast 镜像
 wget -f https://ghfast.top/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
@@ -24,7 +24,7 @@ wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 ```
 
 > **不要用 `@master`**：jsDelivr 对分支名有约 12 小时的解析缓存，可能一直发很旧的版本。
-> 用 `@v1.79` 这种 tag 地址，第一次请求就回源，内容也不会变。
+> 用 `@v1.80` 这种 tag 地址，第一次请求就回源，内容也不会变。
 
 下完之后先确认拿到的是脚本而不是网页，再执行：
 

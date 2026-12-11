@@ -525,14 +525,14 @@ function powerDisplay.widget(glasses, data)
 			end
 			hudObjects[i].dynamic.maxVoltageCurrent.setText(maxCurrentString)
 
-			-- 右下角次要文字（下次更新/峰值电流）也叠加两排偏移：第一排=nextUpdateText，第二排=maxVoltageCurrent。
+			-- 左下角次要文字（下次更新/峰值电流）：不叠加两排偏移，保持创建时的固定位置。
 			-- 右对齐时按宽度反推起始 X 避免溢出；左对齐时使用创建时预设的位置。
 			if rightAlign then
-				hudObjects[i].dynamic.nextUpdateText.setPosition(rightAnchor(nextUpdateText, x, w, 30, 0.5)+bottomRow1Offset, y+2*hDivisor+hProgress)
-				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(rightAnchor(maxCurrentString, x, w, 35, 0.5)+bottomRow2Offset, y+2*hDivisor+hProgress + 5)
+				hudObjects[i].dynamic.nextUpdateText.setPosition(rightAnchor(nextUpdateText, x, w, 30, 0.5), y+2*hDivisor+hProgress)
+				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(rightAnchor(maxCurrentString, x, w, 35, 0.5), y+2*hDivisor+hProgress + 5)
 			else
-				hudObjects[i].dynamic.nextUpdateText.setPosition(x+2+bottomRow1Offset, y+2*hDivisor+hProgress)
-				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(x+2+bottomRow2Offset, y+2*hDivisor+hProgress + 5)
+				hudObjects[i].dynamic.nextUpdateText.setPosition(x+2, y+2*hDivisor+hProgress)
+				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(x+2, y+2*hDivisor+hProgress + 5)
 			end
 
             if energyData.energyPerTick >= 0 then

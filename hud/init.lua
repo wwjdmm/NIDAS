@@ -151,7 +151,7 @@ function hud.configure(x, y, gui, graphics, renderer, page)
     local _, ySize = graphics.context().gpu.getBufferSize(page)
     table.insert(currentConfigWindow, gui.smallButton(x+19, y+2, selectedGlasses == "None" and "未选择" or selectedGlasses, gui.selectionBox, {x+24, y+2, onActivation}))
     table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "保存配置", save))
-    table.insert(currentConfigWindow, gui.bigButton(x+14, y+tonumber(ySize)-4, "清除离线眼镜", function() cleanOfflineGlasses(renderingData) end))
+    table.insert(currentConfigWindow, gui.bigButton(x+13, y+tonumber(ySize)-4, "清除离线眼镜", function() cleanOfflineGlasses(renderingData) end))
 
     if selectedGlasses ~= "None" then
         local attributeChangeList = {
@@ -172,8 +172,8 @@ function hud.configure(x, y, gui, graphics, renderer, page)
                 {displayName = "科学计数 (1.2e9)", value = "sci"},
             }},
             {name = "当前电量偏移",    attribute = "currentEUOffset",  type = "number",    defaultValue = 0},
-            {name = "底行一排偏移",    attribute = "bottomRow1Offset",  type = "number",    defaultValue = 0},
-            {name = "底行二排偏移",    attribute = "bottomRow2Offset",  type = "number",    defaultValue = 0},
+            {name = "右下角一排偏移",  attribute = "bottomRow1Offset",  type = "number",    defaultValue = 0},
+            {name = "右下角二排偏移",  attribute = "bottomRow2Offset",  type = "number",    defaultValue = 0},
             {name = "UTC 时区偏移",    attribute = "offset",           type = "number",    defaultValue = 0},
             {name = "主色",            attribute = "primaryColor",     type = "color",     defaultValue = colors.electricBlue},
             {name = "强调色",          attribute = "accentColor",      type = "color",     defaultValue = colors.magenta},
