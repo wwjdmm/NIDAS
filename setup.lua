@@ -1,9 +1,9 @@
 -- NIDAS installer for OpenOS / OpenComputers
 --
 -- In game, paste this into the OpenOS terminal (pick whichever line downloads):
+--   wget -f https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@v1.74/setup.lua
+--   wget -f https://ghfast.top/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
 --   wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
---   wget -f https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@v1.73/setup.lua
---   wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.73/setup.lua
 -- then run: setup
 --
 -- Optional arguments:
@@ -24,20 +24,21 @@ local REPO_BRANCH = "master"
 -- that was never requested before is served immediately and can not go stale,
 -- so jsDelivr is addressed by tag. Keep this value in sync with
 -- nidas_version.lua (v + the version) when publishing.
-local REPO_REF = "v1.73"
+local REPO_REF = "v1.74"
 
 local RAW_GITHUB = "https://raw.githubusercontent.com/" .. REPO_OWNER .. "/" .. REPO_NAME .. "/" .. REPO_BRANCH .. "/"
 local JSDELIVR = "https://cdn.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_REF .. "/"
 
--- Tried in order. GitHub raw first: it serves the plain file with a real HTTP
--- 200 and no CDN cache to go stale or stall. gcore.jsdelivr and ghfast are fast
--- fallbacks; the default jsDelivr edge goes last because it has been observed
--- to stall mid-transfer on a slow origin pull.
+-- Tried in order. gcore.jsdelivr and ghfast first: both serve the plain file
+-- with a real HTTP 200 and no CDN cache to go stale, and answer over this
+-- network in ~1s vs. the default jsDelivr edge which has been observed to
+-- stall mid-transfer on a slow origin pull. GitHub raw is next (fastest where
+-- it is reachable); the default jsDelivr edge goes last as a final fallback.
 local JSDELIVR_GCORE = "https://gcore.jsdelivr.net/gh/" .. REPO_OWNER .. "/" .. REPO_NAME .. "@" .. REPO_REF .. "/"
 local MIRRORS = {
-    RAW_GITHUB,
     JSDELIVR_GCORE,
     "https://ghfast.top/" .. RAW_GITHUB,
+    RAW_GITHUB,
     JSDELIVR
 }
 
@@ -54,9 +55,9 @@ local function archiveMirrors(primary)
         table.insert(mirrors, primary)
         table.insert(mirrors, "https://ghfast.top/" .. primary)
     end
-    table.insert(mirrors, RAW_GITHUB .. ARCHIVE_PATH)
     table.insert(mirrors, JSDELIVR_GCORE .. ARCHIVE_PATH)
     table.insert(mirrors, "https://ghfast.top/" .. RAW_GITHUB .. ARCHIVE_PATH)
+    table.insert(mirrors, RAW_GITHUB .. ARCHIVE_PATH)
     table.insert(mirrors, JSDELIVR .. ARCHIVE_PATH)
     return mirrors
 end
@@ -142,111 +143,37 @@ local function isCompleteTar(path)
     return true
 end
 
--- Downloads url to path. Replaces the stock `wget -fq` (which has no timeout
--- and blocks forever on a slow/hung CDN) with a direct internet.request that
--- polls finishConnect() under a timeout, streams to disk, and checks the HTTP
--- status so a slow mirror fails fast and the next one is tried.
-local CONNECT_TIMEOUT = 15   -- seconds to wait for the response to start
-local IDLE_TIMEOUT    = 20   -- seconds without any data before giving up
-
+-- Downloads url to path. The body is written to a temporary name first so a
+-- failed transfer never destroys a working copy that is already installed.
 local function download(url, path)
     local tmp = path .. ".tmp"
     if filesystem.exists(tmp) then
         filesystem.remove(tmp)
     end
-
-    local inet = component.internet
-    if not inet then
+    shell.execute("wget -fq " .. url .. " " .. tmp)
+    if not filesystem.exists(tmp) then
         return false
     end
-
-    -- component.internet.request returns an HTTP request handle (userdata) that
-    -- exposes finishConnect() and read(). Wrap it in pcall so a bad URL or a
-    -- missing network card never kills the installer.
-    local ok, request = pcall(inet.request, url)
-    if not ok or not request then
+    local ok, size = pcall(filesystem.size, tmp)
+    if ok and type(size) == "number" and size <= 0 then
+        filesystem.remove(tmp)
         return false
     end
-
-    -- Wait for the response to arrive. finishConnect() returns nil while it is
-    -- still connecting, which lets us poll under a time limit instead of
-    -- blocking forever like wget does.
-    local start = computer.uptime()
-    local connected = false
-    while not connected do
-        local fok, ferr = pcall(request.finishConnect)
-        if not fok then break end
-        if ferr == true then
-            connected = true
-        elseif ferr == nil then
-            if computer.uptime() - start > CONNECT_TIMEOUT then
-                pcall(request.close)
-                return false
-            end
-            os.sleep(0.1)
-        else
-            break
-        end
+    if filesystem.exists(path) then
+        filesystem.remove(path)
     end
-    if not connected then
-        pcall(request.close)
-        return false
+    pcall(filesystem.rename, tmp, path)
+    if not filesystem.exists(path) then
+        filesystem.copy(tmp, path)
+        filesystem.remove(tmp)
     end
-
-    -- Only accept a 2xx response; an error page (404/500) is not a download.
-    local codeOk, code = pcall(request.response)
-    if codeOk and code ~= 200 then
-        pcall(request.close)
-        return false
-    end
-
-    local out = io.open(tmp, "wb")
-    if not out then
-        pcall(request.close)
-        return false
-    end
-
-    local total = 0
-    local lastData = computer.uptime()
-    while true do
-        local chunk = request.read(4096)
-        if chunk and #chunk > 0 then
-            out:write(chunk)
-            total = total + #chunk
-            lastData = computer.uptime()
-        elseif chunk == nil or #chunk == 0 then
-            -- No data: if we already have bytes, the transfer ended; otherwise
-            -- bail out if the server has gone silent for too long.
-            if total > 0 then
-                break
-            elseif computer.uptime() - lastData > IDLE_TIMEOUT then
-                break
-            end
-            os.sleep(0.05)
-        end
-    end
-    out:close()
-    pcall(request.close)
-
-    if filesystem.exists(tmp) and total > 0 and not looksLikeHtml(tmp) then
+    if not filesystem.exists(path) or looksLikeHtml(path) then
         if filesystem.exists(path) then
             filesystem.remove(path)
         end
-        pcall(filesystem.rename, tmp, path)
-        if not filesystem.exists(path) then
-            filesystem.copy(tmp, path)
-            filesystem.remove(tmp)
-        end
-        if not filesystem.exists(path) or looksLikeHtml(path) then
-            if filesystem.exists(path) then filesystem.remove(path) end
-            return false
-        end
-        return true
+        return false
     end
-    if filesystem.exists(tmp) then
-        filesystem.remove(tmp)
-    end
-    return false
+    return true
 end
 
 -- Tries every mirror for the given relative path and returns the base that

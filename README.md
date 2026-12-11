@@ -13,18 +13,18 @@
 游戏内（OpenOS 终端）执行下面**任意一条**，能下下来就行：
 
 ```shell
-# 推荐：直连 GitHub raw（纯静态文件，无 CDN 回源，最快最稳）
+# 推荐：gcore.jsdelivr 镜像（快、稳，按 tag 取不会被旧缓存挡）
+wget -f https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@v1.74/setup.lua && setup
+
+# 备选：ghfast 镜像
+wget -f https://ghfast.top/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
+
+# 直连 GitHub raw（海外或能上 github 的网络）
 wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
-
-# 备选：gcore.jsdelivr 镜像（按 tag 取，tag 新不会被旧缓存挡）
-wget -f https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@v1.73/setup.lua && setup
-
-# 备选：标准 jsDelivr（按 tag 取）
-wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.73/setup.lua && setup
 ```
 
 > **不要用 `@master`**：jsDelivr 对分支名有约 12 小时的解析缓存，可能一直发很旧的版本。
-> 用 `@v1.73` 这种 tag 地址，第一次请求就回源，内容也不会变。
+> 用 `@v1.74` 这种 tag 地址，第一次请求就回源，内容也不会变。
 
 下完之后先确认拿到的是脚本而不是网页，再执行：
 
