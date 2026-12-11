@@ -312,7 +312,7 @@ local function displayView()
     load()
     local context = graphics.context()
     renderer.switchWindow("fluidDisplay")
-    gui.smallButton(1, (context.height), "< < < Return", returnToMenu, {}, nil, gui.primaryColor())
+    gui.smallButton(1, (context.height), "< < < 返回", returnToMenu, {}, nil, gui.primaryColor())
     local divider = renderer.createObject(1, context.height - 1, context.width, 1)
     context.gpu.setActiveBuffer(divider)
     local bar = ""
@@ -334,7 +334,7 @@ local function displayView()
 end
 
 function fluidDisplay.windowButton()
-    return {name = "Fluid Selector", func = displayView}
+    return {name = "流体选择", func = displayView}
 end
 
 local function saveSettings()
@@ -350,15 +350,15 @@ function fluidDisplay.configure(configX, configY, _, _, _, page)
     graphics.context().gpu.setActiveBuffer(page)
     local configWindow = {}
     local attributeChangeList = {
-        {name = "Name Scale (10-200)", attribute = "nameScale", type = "number", defaultValue = 70, minValue = 10, maxValue = 200},
-        {name = "Amount Scale (10-200)", attribute = "amountScale", type = "number", defaultValue = 70, minValue = 10, maxValue = 200},
-        {name = "Text Color (Hex)", attribute = "textColor", type = "color", defaultValue = 0x111111},
-        {name = "Display Width", attribute = "displayWidth", type = "number", defaultValue = 50, minValue = 10, maxValue = 200},
-        {name = "Bar Height", attribute = "barHeight", type = "number", defaultValue = 8, minValue = 1, maxValue = 100},
-        {name = "Display Height Offset", attribute = "heightOffset", type = "number", defaultValue = 0, minValue = -50, maxValue = 2000},
+        {name = "名称缩放 (10-200)", attribute = "nameScale", type = "number", defaultValue = 70, minValue = 10, maxValue = 200},
+        {name = "数量缩放 (10-200)", attribute = "amountScale", type = "number", defaultValue = 70, minValue = 10, maxValue = 200},
+        {name = "文字颜色 (Hex)", attribute = "textColor", type = "color", defaultValue = 0x111111},
+        {name = "显示宽度", attribute = "displayWidth", type = "number", defaultValue = 50, minValue = 10, maxValue = 200},
+        {name = "条高度", attribute = "barHeight", type = "number", defaultValue = 8, minValue = 1, maxValue = 100},
+        {name = "显示高度偏移", attribute = "heightOffset", type = "number", defaultValue = 0, minValue = -50, maxValue = 2000},
     }
     gui.multiAttributeList(configX + 3, configY + 3, page, configWindow, attributeChangeList, configurationData)
-    table.insert(configWindow, gui.bigButton(configX + 2, configY + tonumber(ySize) - 4, "Save Configuration", saveSettings))
+    table.insert(configWindow, gui.bigButton(configX + 2, configY + tonumber(ySize) - 4, "保存配置", saveSettings))
     renderer.update()
     return configWindow
 end

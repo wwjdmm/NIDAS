@@ -490,7 +490,7 @@ local function displayWindow()
     local height = context.height
     local middle = math.floor(context.width / 2)
     renderer.switchWindow("OreProcessing")
-    gui.smallButton(1, context.height, "< < < Return", returnToMenu, {}, nil, gui.primaryColor())
+    gui.smallButton(1, context.height, "< < < 返回", returnToMenu, {}, nil, gui.primaryColor())
     --draw lower divider
     local divider = renderer.createObject(1, context.height - 1, context.width, 1)
     context.gpu.setActiveBuffer(divider)
@@ -634,7 +634,7 @@ local function changeSetting(settingData, indexNumber, data)
 end
 
 function OreProcessing.windowButton()
-    return {name = "OreFilters", func = displayWindow}
+    return {name = "矿石过滤器", func = displayWindow}
 end
 
 function OreProcessing.configure(x, y, gui, graphics, renderer, page)

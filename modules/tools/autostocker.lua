@@ -247,7 +247,7 @@ local function displayView()
     load()
     local context = graphics.context()
     renderer.switchWindow("autostocker")
-    gui.smallButton(1, (context.height), "< < < Return", returnToMenu, {}, nil, gui.primaryColor())
+    gui.smallButton(1, (context.height), "< < < 返回", returnToMenu, {}, nil, gui.primaryColor())
     local divider = renderer.createObject(1, context.height - 1, context.width, 1)
     context.gpu.setActiveBuffer(divider)
     local bar = ""
@@ -269,7 +269,7 @@ local function displayView()
 end
 
 function autostocker.windowButton()
-    return {name = "Autostocker", func = displayView}
+    return {name = "自动补货", func = displayView}
 end
 
 function autostocker.configure(x, y, _, _, _, page)

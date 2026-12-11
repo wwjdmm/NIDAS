@@ -200,7 +200,7 @@ local function displayView()
     local context = graphics.context()
     machineList = {}
     renderer.switchWindow("machineDisplay")
-    gui.smallButton(1, (context.height), "< < < Return", returnToMenu, {}, nil, gui.primaryColor())
+    gui.smallButton(1, (context.height), "< < < 返回", returnToMenu, {}, nil, gui.primaryColor())
     local divider = renderer.createObject(1, context.height - 1, context.width, 1)
     context.gpu.setActiveBuffer(divider)
     local bar = ""
@@ -217,7 +217,7 @@ local function displayView()
 end
 
 function machineDisplay.windowButton()
-    return {name = "Machines", func = displayView}
+    return {name = "机器显示", func = displayView}
 end
 --gui.bigButton(40, graphics.context().height-4, "Machines", displayView, _, _, true)
 

@@ -352,7 +352,7 @@ local function updateAvailable()
         "https://raw.githubusercontent.com/wwjdmm/NIDAS/master/nidas_version.lua"
     }
     for i = 1, #availableURLs do
-        shell.execute("wget -f -q " .. availableURLs[i] .. " /home/NIDAS/available_version.lua")
+        require("shell").execute("wget -f -q " .. availableURLs[i] .. " /home/NIDAS/available_version.lua")
         if io.open("/home/NIDAS/available_version.lua", "r") then
             break
         end
