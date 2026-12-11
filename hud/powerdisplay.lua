@@ -71,6 +71,18 @@ local energyData = {
 
 local energyUnit = "EU"
 
+-- 按 numberFormat 统一格式化电量数值，三种可选：
+--   "metric" 缩写（1.2G EU）/ "full" 完全显示（1,234,567,890 EU）/ "sci" 科学计数（1.23e+19 EU）
+local function formatEU(value, numberFormat)
+    if numberFormat == "full" then
+        return parser.splitNumber(value) .. " " .. energyUnit
+    elseif numberFormat == "sci" then
+        return string.format("%.2e ", value) .. energyUnit
+    else
+        return parser.metricNumber(value) .. " " .. energyUnit
+    end
+end
+
 -- OpenGlasses 的文字在坐标空间里每个字符约占 6 单位宽（文字 scale 固定为 1）。
 -- 右对齐的数字/文本用这个估算值反推起始 X，确保长数字不会溢出屏幕右缘。
 -- scale 参数用于那些用了 0.5 倍缩放的次要文字；宽度用 parser.displayWidth（中文算 2）。
@@ -394,7 +406,8 @@ function powerDisplay.widget(glasses, data)
                 compactMode     = glasses[i][7] or false,
                 rightAlign      = glasses[i][8] or false,
                 currentEUOffset = glasses[i][9] or 0,
-                owner           = glasses[i][10]
+                owner           = glasses[i][10],
+                numberFormat    = glasses[i][11] or "metric"
             })
         end
     end
@@ -408,6 +421,7 @@ function powerDisplay.widget(glasses, data)
             local compact = (w < 250) or hudObjects[i].compactMode
             local rightAlign = hudObjects[i].rightAlign
             local currentEUOffset = hudObjects[i].currentEUOffset or 0
+            local numberFormat = hudObjects[i].numberFormat or "metric"
 
             -- 计算位置 - 根据rightAlign配置决定
             local screenWidth = screen.size(hudObjects[i].resolution, hudObjects[i].scale)[1]
@@ -450,22 +464,11 @@ function powerDisplay.widget(glasses, data)
             end
 
             -- 计算 currentEU / maxEU 的显示文本
-            local currentEUString
-            if currentEU > 9000000000000000000 then
-                currentEUString = compact and parser.metricNumber(currentEU) or string.format("%.2e " .. energyUnit, currentEU)
-            else
-                currentEUString = compact and string.format("%.2e " .. energyUnit, currentEU) or (parser.splitNumber(currentEU).." "..energyUnit)
-            end
+            -- 统一按配置的 numberFormat（缩写/完全显示/科学计数）格式化，不再按 9e18 阈值自动跳变。
+            local currentEUString = formatEU(currentEU, numberFormat)
             hudObjects[i].dynamic.currentEU.setText(currentEUString)
 
-            local maxEUString
-            if maxEU > 9000000000000000000 then
-                maxEUString = parser.metricNumber(maxEU)
-            elseif compact then
-                maxEUString = string.format("%.2e " .. energyUnit, maxEU)
-            else
-                maxEUString = parser.splitNumber(maxEU).." "..energyUnit
-            end
+            local maxEUString = formatEU(maxEU, numberFormat)
             hudObjects[i].dynamic.maxEU.setText(maxEUString)
 
             -- 位置：右对齐时 maxEU 在左、currentEU 在右；左对齐则相反。

@@ -14,7 +14,7 @@
 
 ```shell
 # 推荐：jsDelivr，按 tag 取（tag 是新的，不会被 CDN 的旧缓存挡住）
-wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.70/setup.lua && setup
+wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.71/setup.lua && setup
 
 # 备选：ghproxy 镜像（有几分钟缓存）
 wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
@@ -24,7 +24,7 @@ wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
 ```
 
 > **不要用 `@master`**：jsDelivr 对分支名有约 12 小时的解析缓存，可能一直发很旧的版本。
-> 用 `@v1.70` 这种 tag 地址，第一次请求就回源，内容也不会变。
+> 用 `@v1.71` 这种 tag 地址，第一次请求就回源，内容也不会变。
 
 下完之后先确认拿到的是脚本而不是网页，再执行：
 

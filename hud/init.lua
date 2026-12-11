@@ -29,7 +29,7 @@ local function load()
         local glasses = component.proxy(address)
         if glasses then
             ar.clear(glasses)
-            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner}) end
+            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat}) end
             if data.fluidDisplay then table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
             if data.toolbar then table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign}) end
             if data.notifications then table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
@@ -63,7 +63,7 @@ local function save()
 
     for address, data in pairs(glassData) do
         if data.energyDisplay then
-            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner})
+            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat})
             powerDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
             powerDisplay.remove(address)
         end
@@ -86,6 +86,10 @@ local function save()
     powerDisplay = require("hud.powerdisplay")
     package.loaded.fluiddisplay = nil
     fluidDisplay = require("hud.fluiddisplay")
+    package.loaded.toolbar = nil
+    toolbar = require("hud.toolbar")
+    package.loaded.notifications = nil
+    notifications = require("hud.notifications")
 end
 
 local hud = {}
@@ -157,6 +161,11 @@ function hud.configure(x, y, gui, graphics, renderer, page)
             {name = "Scale",            attribute = "scale",            type = "number",    defaultValue = 3},
             {name = "Compact Mode",     attribute = "compactMode",      type = "boolean",   defaultValue = false},
             {name = "Right Align",      attribute = "rightAlign",       type = "boolean",   defaultValue = false},
+            {name = "Number Format",    attribute = "numberFormat",     type = "enum",      defaultValue = "metric", options = {
+                {displayName = "缩写 (1.2G)", value = "metric"},
+                {displayName = "完全显示 (1,234)", value = "full"},
+                {displayName = "科学计数 (1.2e9)", value = "sci"},
+            }},
             {name = "Current EU Offset",attribute = "currentEUOffset",  type = "number",    defaultValue = 0},
             {name = "UTC Offset",       attribute = "offset",           type = "number",    defaultValue = 0},
             {name = "Primary Color",    attribute = "primaryColor",     type = "color",     defaultValue = colors.electricBlue},

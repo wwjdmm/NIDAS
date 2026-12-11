@@ -565,6 +565,34 @@ end
 --Creates a named list of attributes to change, given in attributeData in the format {name="Name", attribute="attr", type="string|number"}
 --The attributes to modify should be on the third level of a list: dataTable.dataValue.attribute
 --If dataValue is nil, then the main dataTable.attribute is modified instead.
+
+-- 枚举选择：从 attributeData[i].options（{displayName=..., value=...} 列表）里选一个，存 value。
+local function setEnumAttribute(x, y, tableToModify, tableValue, attribute, options)
+    local startValue = ""
+    if tableValue ~= nil then
+        startValue = tableToModify[tableValue][attribute] or ""
+    else
+        startValue = tableToModify[attribute] or ""
+    end
+    local choices = {}
+    for i = 1, #options do
+        table.insert(choices, {displayName = options[i].displayName, value = options[i].value, args = nil})
+    end
+    local value = gui.selectionBox(x+2, y, choices)
+    if value ~= nil then
+        if tableValue ~= nil then
+            tableToModify[tableValue][attribute] = value
+        else
+            tableToModify[attribute] = value
+        end
+        local label
+        for i = 1, #options do
+            if options[i].value == value then label = options[i].displayName end
+        end
+        if label then graphics.text(x, y*2-1, label, primaryColor) end
+    end
+end
+
 function gui.multiAttributeList(x, y, page, pageTable, attributeData, dataTable, dataValue, maxLength)
     maxLength = maxLength or 20
     dataValue = dataValue or nil
@@ -594,6 +622,14 @@ function gui.multiAttributeList(x, y, page, pageTable, attributeData, dataTable,
         elseif type == "header" then --Do nothing
         elseif type == "component" then
             table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "None", setComponentAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].componentType, attributeData[i].nameTable}))
+        elseif type == "enum" then
+            local label = displayName or attributeData[i].defaultValue or ""
+            for j = 1, #attributeData[i].options do
+                if attributeData[i].options[j].value == displayName then
+                    label = attributeData[i].options[j].displayName
+                end
+            end
+            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, label, setEnumAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].options}))
         end
     end
     return pageTable
