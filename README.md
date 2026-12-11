@@ -13,18 +13,18 @@
 游戏内（OpenOS 终端）执行下面**任意一条**，能下下来就行：
 
 ```shell
-# 推荐：jsDelivr，按 tag 取（tag 是新的，不会被 CDN 的旧缓存挡住）
-wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.72/setup.lua && setup
-
-# 备选：ghproxy 镜像（有几分钟缓存）
-wget -f https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
-
-# 直连 GitHub（海外或能上 github 的网络）
+# 推荐：直连 GitHub raw（纯静态文件，无 CDN 回源，最快最稳）
 wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua && setup
+
+# 备选：gcore.jsdelivr 镜像（按 tag 取，tag 新不会被旧缓存挡）
+wget -f https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@v1.73/setup.lua && setup
+
+# 备选：标准 jsDelivr（按 tag 取）
+wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@v1.73/setup.lua && setup
 ```
 
 > **不要用 `@master`**：jsDelivr 对分支名有约 12 小时的解析缓存，可能一直发很旧的版本。
-> 用 `@v1.72` 这种 tag 地址，第一次请求就回源，内容也不会变。
+> 用 `@v1.73` 这种 tag 地址，第一次请求就回源，内容也不会变。
 
 下完之后先确认拿到的是脚本而不是网页，再执行：
 
@@ -34,7 +34,7 @@ setup
 ```
 
 脚本会自动：下载 `tar` → 取 `NIDAS.tar` → 解包到 `/home/NIDAS` → 替换 `boot.lua`、`profile.lua` → 重启。
-每一步都会依次尝试 GitHub 原站和 ghproxy / ghfast / jsDelivr 三个镜像，并且会**校验拿到的内容不是网页**
+每一步都会依次尝试 GitHub raw 原站和 gcore.jsdelivr / ghfast / jsDelivr 几个镜像，并且会**校验拿到的内容不是网页**
 （OpenOS 的 `wget` 不检查状态码，被拦截时会把跳转页、认证页当成功存下来，这是最常见的安装失败原因）。
 升级时保留 `settings/` 目录，配置不会丢。
 
@@ -90,11 +90,11 @@ git ghpush origin master                # 5. 推送，CI 会打 tag 并生成 re
 head -n 3 /home/setup.lua
 ```
 
-看到 `<!DOCTYPE html>` 就换安装命令里的镜像（ghproxy / jsDelivr 任选），换完删掉坏的再下：
+看到 `<!DOCTYPE html>` 就换安装命令里的镜像（raw / gcore.jsdelivr / jsDelivr 任选），换完删掉坏的再下：
 
 ```shell
 rm /home/setup.lua
-wget -f https://cdn.jsdelivr.net/gh/wwjdmm/NIDAS@master/setup.lua
+wget -f https://raw.githubusercontent.com/wwjdmm/NIDAS/master/setup.lua
 head -n 1 /home/setup.lua     # 应该是 -- NIDAS installer for OpenOS / OpenComputers
 setup
 ```
