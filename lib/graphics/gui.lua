@@ -322,7 +322,8 @@ function gui.colorSelection(x, y, colorList)
     end
     for name, value in pairs(colorList) do
         if type(name) == "string" then
-            if #name > longestName then longestName = #name end
+            local displayName = colors.display(name)
+            if parser.displayWidth(displayName) > longestName then longestName = parser.displayWidth(displayName) end
             table.insert(colorTable, {name, value})
         end
     end
@@ -336,7 +337,7 @@ function gui.colorSelection(x, y, colorList)
     graphics.rectangle(5, 3, longestName, 2+2*#colorTable, colors.black)
     graphics.text(5, 3, "自定义")
     for i = 1, #colorTable do
-        graphics.text(5, 3+2*i, colorTable[i][1], colorTable[i][2])
+        graphics.text(5, 3+2*i, colors.display(colorTable[i][1]), colorTable[i][2])
         graphics.rectangle(2, 3+2*i, 2, 2, colorTable[i][2])
     end
     gpu.setActiveBuffer(0)
@@ -363,7 +364,7 @@ function gui.colorSelection(x, y, colorList)
                 return nil
             end
         end
-        return colorTable[touchY-y-1][2], colorTable[touchY-y-1][1], longestName
+        return colorTable[touchY-y-1][2], colors.display(colorTable[touchY-y-1][1]), longestName
     else
         return nil
     end
@@ -614,7 +615,7 @@ function gui.multiAttributeList(x, y, page, pageTable, attributeData, dataTable,
         elseif type == "number" then
             table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "未设置", setNumberAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].minValue, attributeData[i].maxValue, maxLength}))
         elseif type == "color" then
-            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, colors[displayName] or "自定义", setColorAttribute,
+            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, colors.display(colors[displayName] or "自定义"), setColorAttribute,
             {x+longestAttribute+1, y+i, dataTable, dataValue, attribute}, _, displayName or attributeData[i].defaultValue))
         elseif type == "boolean" then
             local color = borderColor
@@ -667,7 +668,7 @@ function gui.logo(x, y, version, border, primary, accent)
     graphics.rectangle(x+2, y+14, 27, 1, bColor)
     graphics.outline(x+3, y+1, logo1, pColor)
     graphics.outline(x+19, y+1, logo2, aColor)
-    graphics.text(x+27, y+3, "Ver", aColor)
+    graphics.text(x+27, y+3, "版本", aColor)
     graphics.text(x+27, y+5, version, aColor)
     --gpu.setActiveBuffer(0)
 end

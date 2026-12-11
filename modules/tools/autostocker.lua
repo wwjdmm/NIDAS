@@ -74,14 +74,14 @@ local function stockingEditor()
         renderedPattern = activePattern
         context.gpu.setActiveBuffer(editorPage)
         graphics.rectangle(2, 5, context.width - width - 4 - x, 6, colors.black) --Clear the background
-        graphics.text(4, 5, "Pattern: ", gui.accentColor())
+        graphics.text(4, 5, "样式: ", gui.accentColor())
         graphics.text(13, 5, getName(activePattern) or "ERROR", 0xFFFFFF)
-        graphics.text(4, 7, "Stocking to: ", gui.accentColor())
+        graphics.text(4, 7, "补货到: ", gui.accentColor())
         context.gpu.setActiveBuffer(0)
         local buttonWidth = 13
         graphics.rectangle(x+width+17, 2*height - 1, buttonWidth, 2, colors.black)
         numberInput = gui.multiAttributeList(x+width+16, height - 1, editorPage, numberInput, {{name = "", attribute = activePattern, type = "number", defaultValue = 0}}, stockingLevels, nil, buttonWidth)
-        saveButton = gui.bigButton(x+width+1, height+3, "Add to stocking list", save, {}, context.width - width - 2 - x, false)
+        saveButton = gui.bigButton(x+width+1, height+3, "添加到补货列表", save, {}, context.width - width - 2 - x, false)
         local editorPages = numberInput
         table.insert(editorPages, 1, editorPage)
         table.insert(editorPages, 1, saveButton)
@@ -125,7 +125,7 @@ local function displayPatterns(filterString)
             label = getName(uniqueID)
             local onActivation = {
                 {
-                    displayName = "Edit Stocking Level",
+                    displayName = "编辑补货数量",
                     value = changeActivePattern,
                     args = {uniqueID}
                 }
@@ -181,7 +181,7 @@ local function searchBox()
     graphics.text(1, 1, top, gui.primaryColor())
     graphics.text(1, 3, middle, gui.primaryColor())
     graphics.text(1, 5, bottom, gui.primaryColor())
-    graphics.text(2, 3, "Search:", 0xFFFFFF)
+    graphics.text(2, 3, "搜索:", 0xFFFFFF)
     gui.multiAttributeList(x, context.height-4, searchFrame, currentConfigWindow, {{name = "Search: ", attribute = "keyword", type = "string", defaultValue = ""}}, searchKey, nil, 35)
 end
 
@@ -205,7 +205,7 @@ local function discoverPatterns(amount)
             craftablesList[itemStack.label.."|"..tostring(itemStack.damage)] = craftable.request
         end
         if i == amount then
-            graphics.text(context.width/2 - 5, context.height-4, "DEBUG", gui.accentColor())
+            graphics.text(context.width/2 - 5, context.height-4, "调试", gui.accentColor())
             break
         end
     end
@@ -216,7 +216,7 @@ local function discoverPatterns(amount)
             if cpus[i].busy then occupiedCpus = occupiedCpus + 1 end
         end
         if occupiedCpus > 0 then
-            graphics.text(context.width/2 - 6, context.height-4, "Waiting for CPUs", gui.accentColor())
+            graphics.text(context.width/2 - 6, context.height-4, "等待 CPU", gui.accentColor())
         end
         while occupiedCpus > 0 do
             local cpus = component.me_interface.getCpus()

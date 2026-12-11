@@ -66,7 +66,7 @@ end
 function powerControl.configure(x, y, gui, graphics, renderer, page)
     local renderingData = {x, y, gui, graphics, renderer, page}
     graphics.context().gpu.setActiveBuffer(page)
-    graphics.text(3, 5, "Redstone I/O:")
+    graphics.text(3, 5, "红石 I/O:")
     local onActivation = {}
     for address, componentType in component.list() do
         if componentType == "redstone" then
@@ -74,13 +74,15 @@ function powerControl.configure(x, y, gui, graphics, renderer, page)
             table.insert(onActivation, {displayName = displayName, value = changeRedstone, args = {address, renderingData}})
         end
     end
-    table.insert(onActivation, {displayName = "None", value = changeRedstone, args = {"None", renderingData}})
+    table.insert(onActivation, {displayName = "无", value = changeRedstone, args = {"None", renderingData}})
     local _, ySize = graphics.context().gpu.getBufferSize(page)
-    table.insert(currentConfigWindow, gui.smallButton(x+15, y+2, powerControlData.address or "None", gui.selectionBox, {x+16, y+2, onActivation}))
-    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "Save Configuration", save))
+    local addressLabel = powerControlData.address
+    if addressLabel == "None" or addressLabel == nil then addressLabel = "无" end
+    table.insert(currentConfigWindow, gui.smallButton(x+15, y+2, addressLabel, gui.selectionBox, {x+16, y+2, onActivation}))
+    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "保存配置", save))
     local attributeChangeList = {
-        {name = "Active Level",     attribute = "enableLevel",  type = "string",    defaultValue = "None"},
-        {name = "Disable Level",    attribute = "disableLevel", type = "string",    defaultValue = "None"},
+        {name = "启用阈值",     attribute = "enableLevel",  type = "string",    defaultValue = "None"},
+        {name = "禁用阈值",    attribute = "disableLevel", type = "string",    defaultValue = "None"},
     }
     gui.multiAttributeList(x+3, y+3, page, currentConfigWindow, attributeChangeList, powerControlData, nil, nil)
 

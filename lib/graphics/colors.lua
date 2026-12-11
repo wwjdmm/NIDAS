@@ -35,4 +35,39 @@ for name, value in pairs(colors) do
     colors[value] = name
 end
 
+-- 颜色中文显示名（英文 key -> 中文），用于 GUI 下拉与当前值显示。
+colors.cn = {
+    red = "红色",
+    lime = "青柠色",
+    blue = "蓝色",
+    magenta = "品红色",
+    yellow = "黄色",
+    cyan = "青色",
+    greenYellow = "黄绿色",
+    green = "绿色",
+    darkOliveGreen = "深橄榄绿",
+    indigo = "靛蓝色",
+    purple = "紫色",
+    electricBlue = "电光蓝",
+    dodgerBlue = "道奇蓝",
+    steelBlue = "钢蓝色",
+    darkSlateBlue = "深石板蓝",
+    midnightBlue = "午夜蓝",
+    darkBlue = "深蓝色",
+    darkOrange = "深橙色",
+    rosyBrown = "玫瑰棕",
+    golden = "金色",
+    maroon = "栗色",
+    black = "黑色",
+    white = "白色",
+    gray = "灰色",
+    lightGray = "浅灰色",
+    darkGray = "深灰色",
+    darkSlateGrey = "深石板灰"
+}
+
+colors.display = function(name)
+    return colors.cn[name] or name
+end
+
 return colors

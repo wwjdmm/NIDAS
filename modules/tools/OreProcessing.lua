@@ -144,7 +144,7 @@ local function confirm(x, y)
         windowRefresh()
         return true
     end
-    buttonpage = gui.bigButton(x, y, "Confirm?", yes)
+    buttonpage = gui.bigButton(x, y, "确认？", yes)
     table.insert(pageBuffer, buttonpage)
     renderer.update()
 end
@@ -172,7 +172,7 @@ local function saveButton(_, mode)
     elseif mode == "modify" then
         savemode = modifyFilter
     end
-    table.insert(pageBuffer, gui.bigButton(context.width - 13, 1, "Save Filter", savemode, {input["name"], input["filter"], input["damage"]}))
+    table.insert(pageBuffer, gui.bigButton(context.width - 13, 1, "保存过滤器", savemode, {input["name"], input["filter"], input["damage"]}))
     renderer.update()
 end
 
@@ -185,7 +185,7 @@ end
 local function cancelButton()
     local context = graphics.context()
     local middle = math.floor(context.width / 2)
-    table.insert(pageBuffer, gui.bigButton(context.width - 8, context.height - 5, "Cancel", cancel))
+    table.insert(pageBuffer, gui.bigButton(context.width - 8, context.height - 5, "取消", cancel))
 end
 
 local function drawLogo(logo)
@@ -214,29 +214,29 @@ local function addPage()
     local nameInput = {}
     table.insert(pageBuffer, editor)
     context.gpu.setActiveBuffer(editor)
-    graphics.text(math.floor(length / 2) - 6, 1, "Filter Entry", gui.primaryColor())
-    graphics.text(1, 4, "Filter Name:", colors.white, true)
-    graphics.text(1, 5, "Filter Output:", colors.white, true)
+    graphics.text(math.floor(length / 2) - 6, 1, "过滤器条目", gui.primaryColor())
+    graphics.text(1, 4, "过滤器名称:", colors.white, true)
+    graphics.text(1, 5, "过滤器输出:", colors.white, true)
     local attributeData = {
          {name = "", attribute = "name", type = "string", defaultValue = "None"},
          {name = "", attribute = "filter", type = "number", defaultValue = "None"}
     }
     local information = {
-        {text = "The available filters are as follows:"},
-        {text = "1: Primary Byproduct"},
-        {text = "2: Ore Washer Purification (Secondary Byproduct)"},
-        {text = "3: Chemical Bath Purification Using Mercury (Secondary BP)"},
-        {text = "4: Tertiary Byproduct"},
-        {text = "5: Smelting"},
-        {text = "6: Gem Sifting"},
-        {text = "7: Special Uses"}
+        {text = "可用的过滤器如下："},
+        {text = "1: 主要副产物"},
+        {text = "2: 洗矿机清洗（次要副产物）"},
+        {text = "3: 化学浸洗 + 汞（次要副产物）"},
+        {text = "4: 三级副产物"},
+        {text = "5: 熔炼"},
+        {text = "6: 宝石筛分"},
+        {text = "7: 特殊用途"}
     }
     if oreAddr.legacy then
         table.insert(information, {text = nil})
-        table.insert(information, {text = "Legacy Mode detected; damage values required for use", color = gui.primaryColor()})
-        table.insert(information, {text = "For GT++ ores: enter 0 or -1 for damage"})
-        table.insert(information, {text = "It will be converted to -1 automatically if set to 0"})
-        graphics.text(1, 6, "Damage Value:", colors.white, true)
+        table.insert(information, {text = "检测到旧版模式；使用需要伤害值", color = gui.primaryColor()})
+        table.insert(information, {text = "GT++ 矿物：伤害值输入 0 或 -1"})
+        table.insert(information, {text = "设为 0 时会自动转换为 -1"})
+        graphics.text(1, 6, "伤害值:", colors.white, true)
         table.insert(attributeData, {name = "", attribute = "damage", type = "number", defaultValue = "None"})
     else
         input["damage"] = -1
@@ -270,28 +270,28 @@ local function modifyPage(id)
     local nameInput = {}
     table.insert(pageBuffer, editor)
     context.gpu.setActiveBuffer(editor)
-    graphics.text(math.floor(length / 2) - 6, 1, "Filter Entry", gui.primaryColor())
-    graphics.text(1, 4, "Filter Name:   "..(filter.name or "ERROR"), colors.white, true)
-    graphics.text(1, 5, "Filter Output:", colors.white, true)
+    graphics.text(math.floor(length / 2) - 6, 1, "过滤器条目", gui.primaryColor())
+    graphics.text(1, 4, "过滤器名称:   "..(filter.name or "错误"), colors.white, true)
+    graphics.text(1, 5, "过滤器输出:", colors.white, true)
     local attributeData = {
         {name = "", attribute = "filter", type = "number", defaultValue = filter.filter or "ERROR"}
     }
     input["name"] = filter.name
     input["damage"] = filter.damage
     local information = {
-        {text = "The available filters are as follows:", color = colors.white},
-        {text = "1: Primary Byproduct"},
-        {text = "2: Ore Washer Purification (Secondary Byproduct)"},
-        {text = "3: Chemical Bath Purification Using Mercury (Secondary BP)"},
-        {text = "4: Tertiary Byproduct"},
-        {text = "5: Smelting"},
-        {text = "6: Gem Sifting"},
-        {text = "7: Special Uses"}
+        {text = "可用的过滤器如下：", color = colors.white},
+        {text = "1: 主要副产物"},
+        {text = "2: 洗矿机清洗（次要副产物）"},
+        {text = "3: 化学浸洗 + 汞（次要副产物）"},
+        {text = "4: 三级副产物"},
+        {text = "5: 熔炼"},
+        {text = "6: 宝石筛分"},
+        {text = "7: 特殊用途"}
     }
     if oreAddr.legacy then
         table.insert(information, {text = nil})
         table.insert(information, {text = "Legacy Mode detected; damage values required for use", color = gui.primaryColor()})
-        graphics.text(1, 6, "Damage Value:  "..(filter.damage or "ERROR"), colors.white, true)
+        graphics.text(1, 6, "伤害值:  "..(filter.damage or "错误"), colors.white, true)
     end
     information[filter.filter + 1].color = gui.primaryColor()
     gui.multiLineText(1, 7, information, gui.borderColor())
@@ -302,7 +302,7 @@ local function modifyPage(id)
     context.gpu.setActiveBuffer(0)
     
     cancelButton()
-    table.insert(pageBuffer, gui.bigButton(middle + 2, context.height - 5, "Remove Filter", confirm, {middle + 18,context.height - 5}))
+    table.insert(pageBuffer, gui.bigButton(middle + 2, context.height - 5, "移除过滤器", confirm, {middle + 18,context.height - 5}))
     renderer.update()
 end
 
@@ -320,34 +320,34 @@ local function page2()
     table.insert(pageBuffer, infoPanel)
     context.gpu.setActiveBuffer(infoPanel)
     local secondPage = {
-        {text = "The available filters are as follows:", color = gui.primaryColor()},
-        {text = "1: primary output (macerate-centrifuge-output)"},
-        {text = "2: purify with orewasher (orewash-recycle)"},
-        {text = "3: purify with chembath with mercury (chembath-recycle)"},
-        {text = "4: tertiary output (thermal centrifuge-macerate-output)"},
-        {text = "5: primary-smelt (smelt-macerate-package-output)"},
-        {text = "6: sift (sift-output)"},
-        {text = "7: special (special)"},
-        {text = "8: excess/no filter (output)"},
+        {text = "可用的过滤器如下：", color = gui.primaryColor()},
+        {text = "1: 主产物 (macerate-centrifuge-output)"},
+        {text = "2: 洗矿机清洗 (orewash-recycle)"},
+        {text = "3: 化学浸洗 + 汞 (chembath-recycle)"},
+        {text = "4: 三级产物 (thermal centrifuge-macerate-output)"},
+        {text = "5: 主熔炼 (smelt-macerate-package-output)"},
+        {text = "6: 筛分 (sift-output)"},
+        {text = "7: 特殊 (special)"},
+        {text = "8: 溢出/无过滤 (output)"},
         {}, 
-        {text = "\"Recycle\" means the item is sent back to working storage.", color = gui.primaryColor()},
-        {text = "\"Output\" means the item is sent to your ME system, etc.", color = gui.primaryColor()},
+        {text = "「Recycle」表示物品送回工作存储。", color = gui.primaryColor()},
+        {text = "「Output」表示物品送往你的 ME 系统等。", color = gui.primaryColor()},
         {},
-        {text = "The outputs can be customized to your liking if you wish."},
+        {text = "输出可以按你的喜好自定义。"},
         {},
-        {text = "It is recommended that you prioritize the recycled items"},
-        {text = "over newly incoming ones."}
+        {text = "建议优先处理回收的物品，"},
+        {text = "再处理新进来的物品。"}
     }
     if oreAddr.legacy then
         table.insert(secondPage, {text = nil})
-        table.insert(secondPage, {text = "Legacy Mode detected; damage values required for use", color = gui.primaryColor()})
-        table.insert(secondPage, {text = "Damage values can be found by pressing F3+H or enabling"})
-        table.insert(secondPage, {text = "item IDs in NEI. It is the second number."})
+        table.insert(secondPage, {text = "检测到旧版模式；使用需要伤害值", color = gui.primaryColor()})
+        table.insert(secondPage, {text = "按 F3+H 或在 NEI 中开启物品 ID 即可查看伤害值。"})
+        table.insert(secondPage, {text = "它就是那个第二个数字。"})
     end
     gui.multiLineText(1, 1, secondPage, colors.white)
     context.gpu.setActiveBuffer(0)
-    table.insert(pageBuffer, gui.bigButton(context.width - 12, 1, "Add Filter", addPage))
-    table.insert(pageBuffer, gui.bigButton(middle + 2, context.height - 5, "Return", windowRefresh))
+    table.insert(pageBuffer, gui.bigButton(context.width - 12, 1, "添加过滤器", addPage))
+    table.insert(pageBuffer, gui.bigButton(middle + 2, context.height - 5, "返回", windowRefresh))
     renderer.update()
 end
 
@@ -366,37 +366,37 @@ local function aboutPage()
     table.insert(pageBuffer, infoPanel)
     context.gpu.setActiveBuffer(infoPanel)
     local aboutText = {
-        {text = "This module requires a specific physical setup to operate.", color = gui.primaryColor()},
-        {text = "This module runs off of a pair of transposers that pull"},
-        {text = "from a central \"working inventory\" into 8 output chests."},
-        {text = "Note: all chests used must have only 1 slot. I might", color = colors.red},
-        {text = "change this later if I care and performance doesn't get", color = colors.red},
-        {text = "hurt. Valid chests include baby chests, dirt chests, etc.", color = colors.red},
-        {text = "Place the transposers and chests like so:"},
+        {text = "此模块需要特定的物理摆放才能运行。", color = gui.primaryColor()},
+        {text = "此模块靠一对转运器（transposer）从中央的"},
+        {text = "「工作存储」把物品抽到 8 个输出箱中。"},
+        {text = "注意：所有用到的箱子都只能有 1 格。之后", color = colors.red},
+        {text = "如果我在意且不影响性能的话可能会改。合法", color = colors.red},
+        {text = "的箱子包括小箱子、泥土箱子等。", color = colors.red},
+        {text = "请按如下方式放置转运器和箱子："},
         {},
         {text = "    [1]     [6]"},
         {text = "[2][T/8][W][T/7][5]"},
         {text = "    [3]     [4]"},
         {},
-        {text = "Where [T] = the transposers, [W] = working inventory,"},
-        {text = "and [number] = output chest."},
-        {text = "Outputs 7 and 8 go on top of the transposers.", color = gui.primaryColor()},
-        {text = "Route the cables on the bottom. Connect each chest to its"},
-        {text = "correlated processing line. Fast, stackwise item"},
-        {text = "extraction is highly recommended."},
-        {text = "Select your transposers and orientation in the config", color = gui.primaryColor()},
-        {text = "window based on the diagram. 1 is left, 2 is right.", color = gui.primaryColor()},
-        {text = "You cannot add filters or run this module until the", color = colors.red},
-        {text = "transposers are set up and identified in the config.", color = colors.red},
+        {text = "其中 [T] = 转运器，[W] = 工作存储，"},
+        {text = "[数字] = 输出箱。"},
+        {text = "输出 7 和 8 放在转运器上方。", color = gui.primaryColor()},
+        {text = "电缆走底部。把每个箱子连到对应的"},
+        {text = "处理流水线。强烈建议使用快速、整组"},
+        {text = "抽取的方式。"},
+        {text = "在配置窗口里根据上面的图选择你的转运器", color = gui.primaryColor()},
+        {text = "和朝向。1 是左，2 是右。", color = gui.primaryColor()},
+        {text = "在配置里设置并识别转运器之前，你无法", color = colors.red},
+        {text = "添加过滤器或运行此模块。", color = colors.red},
         {},
-        {text = "This info can be disabled by disabling \"Setup Assistance\".", color = gui.borderColor()}
+        {text = "此信息可通过关闭「安装辅助」来隐藏。", color = gui.borderColor()}
     }
     if oreAddr.help then
         gui.multiLineText(1, 1, aboutText, colors.white)
-        table.insert(pageBuffer, gui.bigButton(context.width - 8, context.height - 5, "Page 2", page2))
+        table.insert(pageBuffer, gui.bigButton(context.width - 8, context.height - 5, "第 2 页", page2))
     end
     context.gpu.setActiveBuffer(0)
-    table.insert(pageBuffer, gui.bigButton(context.width - 12, 1, "Add Filter", addPage))
+    table.insert(pageBuffer, gui.bigButton(context.width - 12, 1, "添加过滤器", addPage))
     renderer.update()
 end
 
@@ -422,7 +422,7 @@ local function displayFilters(filterString)
             )
             if k > maxEntries then break end
         end
-        idPages = gui.multiButtonList(1, topHeight, buttons, middle - 1, height, "Filters", colors.white, true)
+        idPages = gui.multiButtonList(1, topHeight, buttons, middle - 1, height, "过滤器", colors.white, true)
         context.gpu.setActiveBuffer(0)
     end
     local filteredFilters = filterByLabel(oreFilters, filterString)
@@ -450,8 +450,8 @@ local function searchBox()
     graphics.text(1, 1, top, gui.primaryColor())
     graphics.text(1, 3, mid, gui.primaryColor())
     graphics.text(1, 5, bottom, gui.primaryColor())
-    graphics.text(3, 3, "Search:", colors.white)
-    gui.multiAttributeList(2, 1, searchFrame, search, {{name = "Search: ", attribute = "keyword", type = "string", defaultValue = ""}}, searchKey, nil, 35)
+    graphics.text(3, 3, "搜索:", colors.white)
+    gui.multiAttributeList(2, 1, searchFrame, search, {{name = "搜索: ", attribute = "keyword", type = "string", defaultValue = ""}}, searchKey, nil, 35)
 end
 
 --[[
@@ -642,7 +642,7 @@ function OreProcessing.configure(x, y, gui, graphics, renderer, page)
     graphics.context().gpu.setActiveBuffer(page)
     local function findTransposers(index)
         local onActivationTransposer = {}
-        table.insert(onActivationTransposer, {displayName = "None", value = changeSetting, args = {"None", index, renderingData}})
+        table.insert(onActivationTransposer, {displayName = "无", value = changeSetting, args = {"None", index, renderingData}})
         for address, componentType in component.list() do
             if componentType == "transposer" then
                 table.insert(onActivationTransposer, {displayName = address, value = changeSetting, args = {address, index, renderingData}})
@@ -651,22 +651,25 @@ function OreProcessing.configure(x, y, gui, graphics, renderer, page)
         return onActivationTransposer
     end
     for i=1, 2 do
-        graphics.text(3, (i * 2) + 3, "Transposer "..tostring(i)..":")
+        graphics.text(3, (i * 2) + 3, "转运器 "..tostring(i)..":")
     end
-    graphics.text(3, 11, "Orientation:")
+    graphics.text(3, 11, "朝向:")
     for i=1, 2 do
-        table.insert(currentConfigWindow, gui.smallButton(x+15, y+1+i, oreAddr[i] or "None", gui.selectionBox, {x+16, y+i+1, findTransposers(i)}))
+        local transLabel = oreAddr[i]
+        if transLabel == "None" or transLabel == nil then transLabel = "无" end
+        table.insert(currentConfigWindow, gui.smallButton(x+15, y+1+i, transLabel, gui.selectionBox, {x+16, y+i+1, findTransposers(i)}))
     end
     local onActivationOrientation = {
-        {displayName = "North", value = changeSetting, args = {"North", 3, renderingData}},
-        {displayName = "South", value = changeSetting, args = {"South", 3, renderingData}},
-        {displayName = "East", value = changeSetting, args = {"East", 3, renderingData}},
-        {displayName = "West", value = changeSetting, args = {"West", 3, renderingData}},
+        {displayName = "北", value = changeSetting, args = {"North", 3, renderingData}},
+        {displayName = "南", value = changeSetting, args = {"South", 3, renderingData}},
+        {displayName = "东", value = changeSetting, args = {"East", 3, renderingData}},
+        {displayName = "西", value = changeSetting, args = {"West", 3, renderingData}},
     }
-    table.insert(currentConfigWindow, gui.smallButton(x+15, y+5, orientation, gui.selectionBox, {x+15, y+5, onActivationOrientation}))
-    gui.multiAttributeList(x + 3, y + 6, page, currentConfigWindow, {{name = "Setup Assistance:", attribute = "help", type = "boolean", defaultValue = true},{name = "Legacy Mode:", attribute = "legacy", type = "boolean", defaultValue = true}}, oreAddr)
+    local orientationLabels = {North = "北", South = "南", East = "东", West = "西"}
+    table.insert(currentConfigWindow, gui.smallButton(x+15, y+5, orientationLabels[orientation] or orientation, gui.selectionBox, {x+15, y+5, onActivationOrientation}))
+    gui.multiAttributeList(x + 3, y + 6, page, currentConfigWindow, {{name = "安装辅助:", attribute = "help", type = "boolean", defaultValue = true},{name = "旧版模式:", attribute = "legacy", type = "boolean", defaultValue = true}}, oreAddr)
     local _, ySize = graphics.context().gpu.getBufferSize(page)
-    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "Save Configuration", save))
+    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "保存配置", save))
     renderer.update()
     return currentConfigWindow
 end

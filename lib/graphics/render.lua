@@ -41,8 +41,8 @@ local function redBox()
     graphics.rectangle(10, 10, 10, 10, colors.red)
 end
 
-local strings = {{displayName = "Text Input", value = gui.textInput},
-                {displayName = "Number Input", value = gui.numberInput}
+local strings = {{displayName = "文本输入", value = gui.textInput},
+                {displayName = "数字输入", value = gui.numberInput}
 }
 local function choose(_, _, X, Y, button)
     event.cancel(listener)

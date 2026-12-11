@@ -120,7 +120,7 @@ local function stockingEditor()
     table.insert(editorPages, editorPage)
 
     context.gpu.setActiveBuffer(editorPage)
-    graphics.text(3, 5, "User:", 0xFFFFFF)
+    graphics.text(3, 5, "用户:", 0xFFFFFF)
 
     if selectedGlasses then
         local fluidsDisplayed = 0
@@ -131,7 +131,7 @@ local function stockingEditor()
 
                 local onActivation = {
                     {
-                        displayName = "Remove from HUD",
+                        displayName = "从 HUD 移除",
                         value = removeFluidFromGlasses,
                         args = {fluid.id}
                     }
@@ -156,7 +156,7 @@ local function stockingEditor()
     local displayName = selectedGlasses
     table.insert(editorPages, gui.smallButton(x+width+9, 3, displayName or "[ Select ]", gui.selectionBox, {x+56, y+2, onActivation}))
     context.gpu.setActiveBuffer(0)
-    table.insert(editorPages, gui.bigButton(x+width+1, height+1, "Save Configuration", save, {}, context.width - width - 2 - x, false))
+    table.insert(editorPages, gui.bigButton(x+width+1, height+1, "保存配置", save, {}, context.width - width - 2 - x, false))
 
     renderer.update(editorPages)
 end
@@ -202,7 +202,7 @@ local function displayPatterns(filterString)
         for fluidID, fluidName in pairs(fluids) do
             local onActivation = {
                 {
-                    displayName = "Add to HUD",
+                    displayName = "添加到 HUD",
                     value = addFluidToGlasses,
                     args = {{id=fluidID, name=fluidName}}
                 }
@@ -273,7 +273,7 @@ local function searchBox()
     graphics.text(1, 1, top, gui.primaryColor())
     graphics.text(1, 3, middle, gui.primaryColor())
     graphics.text(1, 5, bottom, gui.primaryColor())
-    graphics.text(2, 3, "Search:", 0xFFFFFF)
+    graphics.text(2, 3, "搜索:", 0xFFFFFF)
     gui.multiAttributeList(x, context.height-4, searchFrame, currentConfigWindow, {{name = "Search: ", attribute = "keyword", type = "string", defaultValue = ""}}, searchKey, nil, 35)
 end
 
