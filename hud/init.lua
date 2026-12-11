@@ -29,7 +29,7 @@ local function load()
         local glasses = component.proxy(address)
         if glasses then
             ar.clear(glasses)
-            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat}) end
+            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat}) end
             if data.fluidDisplay then table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
             if data.toolbar then table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign}) end
             if data.notifications then table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
@@ -63,7 +63,7 @@ local function save()
 
     for address, data in pairs(glassData) do
         if data.energyDisplay then
-            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat})
+            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat})
             powerDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
             powerDisplay.remove(address)
         end
@@ -136,7 +136,7 @@ end
 function hud.configure(x, y, gui, graphics, renderer, page)
     local renderingData = {x, y, gui, graphics, renderer, page}
     graphics.context().gpu.setActiveBuffer(page)
-    graphics.text(3, 5, "Selected Glasses:")
+    graphics.text(3, 5, "已选眼镜:")
     local onActivation = {}
     for address, componentType in component.list() do
         if componentType == "glasses" then
@@ -149,34 +149,39 @@ function hud.configure(x, y, gui, graphics, renderer, page)
         end
     end
     local _, ySize = graphics.context().gpu.getBufferSize(page)
-    table.insert(currentConfigWindow, gui.smallButton(x+19, y+2, selectedGlasses, gui.selectionBox, {x+24, y+2, onActivation}))
-    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "Save Configuration", save))
-    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-7, "Remove Offline Glasses", function() cleanOfflineGlasses(renderingData) end))
+    table.insert(currentConfigWindow, gui.smallButton(x+19, y+2, selectedGlasses == "None" and "未选择" or selectedGlasses, gui.selectionBox, {x+24, y+2, onActivation}))
+    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "保存配置", save))
+    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-7, "清除离线眼镜", function() cleanOfflineGlasses(renderingData) end))
 
     if selectedGlasses ~= "None" then
         local attributeChangeList = {
-            {name = "Glass Owner",      attribute = "owner",            type = "string",    defaultValue = component.proxy(selectedGlasses).getBindPlayers()},
-            {name = "Resolution (X)",   attribute = "xRes",             type = "number",    defaultValue = 2560},
-            {name = "Resolution (Y)",   attribute = "yRes",             type = "number",    defaultValue = 1440},
-            {name = "Scale",            attribute = "scale",            type = "number",    defaultValue = 3},
-            {name = "Compact Mode",     attribute = "compactMode",      type = "boolean",   defaultValue = false},
-            {name = "Right Align",      attribute = "rightAlign",       type = "boolean",   defaultValue = false},
-            {name = "Number Format",    attribute = "numberFormat",     type = "enum",      defaultValue = "metric", options = {
+            {name = "眼镜所有者",      attribute = "owner",            type = "string",    defaultValue = component.proxy(selectedGlasses).getBindPlayers()},
+            {name = "分辨率 (X)",      attribute = "xRes",             type = "number",    defaultValue = 2560},
+            {name = "分辨率 (Y)",      attribute = "yRes",             type = "number",    defaultValue = 1440},
+            {name = "缩放",            attribute = "scale",            type = "number",    defaultValue = 3},
+            {name = "紧凑模式",        attribute = "compactMode",      type = "boolean",   defaultValue = false},
+            {name = "右对齐",          attribute = "rightAlign",       type = "boolean",   defaultValue = false},
+            {name = "数字格式",        attribute = "numberFormat",     type = "enum",      defaultValue = "metric", options = {
                 {displayName = "缩写 (1.2G)", value = "metric"},
                 {displayName = "完全显示 (1,234)", value = "full"},
                 {displayName = "科学计数 (1.2e9)", value = "sci"},
             }},
-            {name = "Current EU Offset",attribute = "currentEUOffset",  type = "number",    defaultValue = 0},
-            {name = "UTC Offset",       attribute = "offset",           type = "number",    defaultValue = 0},
-            {name = "Primary Color",    attribute = "primaryColor",     type = "color",     defaultValue = colors.electricBlue},
-            {name = "Accent Color",     attribute = "accentColor",      type = "color",     defaultValue = colors.magenta},
-            {name = "Background Color", attribute = "backgroundColor",  type = "color",     defaultValue = colors.darkGray},
-            {name = "",                 attribute = nil,                type = "header",    defaultValue = nil},
-            {name = "Active Modules",   attribute = nil,                type = "header",    defaultValue = nil},
-            {name = "  Energy Display", attribute = "energyDisplay",    type = "boolean",   defaultValue = true},
-            {name = "  Toolbar Overlay",attribute = "toolbar",          type = "boolean",   defaultValue = true},
-            {name = "  Notifications",  attribute = "notifications",    type = "boolean",   defaultValue = true},
-            {name = "  Fluid Display",  attribute = "fluidDisplay",     type = "boolean",   defaultValue = true},
+            {name = "速率格式",        attribute = "rateFormat",       type = "enum",      defaultValue = "metric", options = {
+                {displayName = "缩写 (1.2G)", value = "metric"},
+                {displayName = "完全显示 (1,234)", value = "full"},
+                {displayName = "科学计数 (1.2e9)", value = "sci"},
+            }},
+            {name = "当前电量偏移",    attribute = "currentEUOffset",  type = "number",    defaultValue = 0},
+            {name = "UTC 时区偏移",    attribute = "offset",           type = "number",    defaultValue = 0},
+            {name = "主色",            attribute = "primaryColor",     type = "color",     defaultValue = colors.electricBlue},
+            {name = "强调色",          attribute = "accentColor",      type = "color",     defaultValue = colors.magenta},
+            {name = "背景色",          attribute = "backgroundColor",  type = "color",     defaultValue = colors.darkGray},
+            {name = "",                attribute = nil,                type = "header",    defaultValue = nil},
+            {name = "启用的模块",      attribute = nil,                type = "header",    defaultValue = nil},
+            {name = "  电量显示",      attribute = "energyDisplay",    type = "boolean",   defaultValue = true},
+            {name = "  工具栏悬浮",    attribute = "toolbar",          type = "boolean",   defaultValue = true},
+            {name = "  通知",          attribute = "notifications",    type = "boolean",   defaultValue = true},
+            {name = "  流体显示",      attribute = "fluidDisplay",     type = "boolean",   defaultValue = true},
         }
         gui.multiAttributeList(x+3, y+3, page, currentConfigWindow, attributeChangeList, glassData, selectedGlasses)
     end

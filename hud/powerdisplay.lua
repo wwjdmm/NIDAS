@@ -71,16 +71,23 @@ local energyData = {
 
 local energyUnit = "EU"
 
+-- 纯数值格式化（不带单位），三选一：
+--   "metric" 缩写（1.2G）/ "full" 完全显示（1,234,567,890）/ "sci" 科学计数（1.23e+19）
+-- 供顶部电量、底部速率两类文字共用，各自拼自己的单位/后缀。
+local function formatValue(value, numberFormat)
+    if numberFormat == "full" then
+        return parser.splitNumber(value)
+    elseif numberFormat == "sci" then
+        return string.format("%.2e", value)
+    else
+        return parser.metricNumber(value)
+    end
+end
+
 -- 按 numberFormat 统一格式化电量数值，三种可选：
 --   "metric" 缩写（1.2G EU）/ "full" 完全显示（1,234,567,890 EU）/ "sci" 科学计数（1.23e+19 EU）
 local function formatEU(value, numberFormat)
-    if numberFormat == "full" then
-        return parser.splitNumber(value) .. " " .. energyUnit
-    elseif numberFormat == "sci" then
-        return string.format("%.2e ", value) .. energyUnit
-    else
-        return parser.metricNumber(value) .. " " .. energyUnit
-    end
+    return formatValue(value, numberFormat) .. " " .. energyUnit
 end
 
 -- OpenGlasses 的文字在坐标空间里每个字符约占 6 单位宽（文字 scale 固定为 1）。
@@ -407,7 +414,8 @@ function powerDisplay.widget(glasses, data)
                 rightAlign      = glasses[i][8] or false,
                 currentEUOffset = glasses[i][9] or 0,
                 owner           = glasses[i][10],
-                numberFormat    = glasses[i][11] or "metric"
+                numberFormat    = glasses[i][11] or "metric",
+                rateFormat      = glasses[i][12] or "metric"
             })
         end
     end
@@ -422,6 +430,7 @@ function powerDisplay.widget(glasses, data)
             local rightAlign = hudObjects[i].rightAlign
             local currentEUOffset = hudObjects[i].currentEUOffset or 0
             local numberFormat = hudObjects[i].numberFormat or "metric"
+            local rateFormat = hudObjects[i].rateFormat or "metric"
 
             -- 计算位置 - 根据rightAlign配置决定
             local screenWidth = screen.size(hudObjects[i].resolution, hudObjects[i].scale)[1]
@@ -500,11 +509,7 @@ function powerDisplay.widget(glasses, data)
             end
 
             local hIOString = ""
-            if compact then
-                hIOString = parser.metricNumber(energyData.energyPerTick)
-            else
-                hIOString = parser.splitNumber(energyData.energyPerTick)
-            end
+            hIOString = formatValue(energyData.energyPerTick, rateFormat)
             hudObjects[i].dynamic.fillrate.setPosition(x+w/2-18-(#hIOString*1.6), y+2*hDivisor+hProgress+2)
 			local nextUpdateIn = (energyData.updateInterval - energyData.intervalCounter) * 0.05  -- 0.05秒 per call
 			local nextUpdateText = string.format("下次更新：%.1f 秒", nextUpdateIn)
@@ -540,18 +545,18 @@ function powerDisplay.widget(glasses, data)
 
             if energyData.wirelessMode then
                 if energyData.minuteData.average < 0 then
-                    hudObjects[i].dynamic.input.setText("5分钟：" .. parser.metricNumber(energyData.minuteData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.input.setText("5分钟：" .. formatValue(energyData.minuteData.average, rateFormat) .. " " .. energyUnit.."/t")
                 else
-                    hudObjects[i].dynamic.input.setText("5分钟：+" .. parser.metricNumber(energyData.minuteData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.input.setText("5分钟：+" .. formatValue(energyData.minuteData.average, rateFormat) .. " " .. energyUnit.."/t")
                 end
                 if energyData.hourData.average < 0 then
-                    hudObjects[i].dynamic.output.setText("1小时：" .. parser.metricNumber(energyData.hourData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.output.setText("1小时：" .. formatValue(energyData.hourData.average, rateFormat) .. " " .. energyUnit.."/t")
                 else
-                    hudObjects[i].dynamic.output.setText("1小时：+" .. parser.metricNumber(energyData.hourData.average) .. " " .. energyUnit.."/t")
+                    hudObjects[i].dynamic.output.setText("1小时：+" .. formatValue(energyData.hourData.average, rateFormat) .. " " .. energyUnit.."/t")
                 end
             else
-                hudObjects[i].dynamic.input.setText("+" .. parser.metricNumber(energyData.input) .. " " .. energyUnit.."/t")
-                hudObjects[i].dynamic.output.setText("-" .. parser.metricNumber(energyData.output) .. " " .. energyUnit.."/t")
+                hudObjects[i].dynamic.input.setText("+" .. formatValue(energyData.input, rateFormat) .. " " .. energyUnit.."/t")
+                hudObjects[i].dynamic.output.setText("-" .. formatValue(energyData.output, rateFormat) .. " " .. energyUnit.."/t")
             end
 
             local fillTimeString = ""

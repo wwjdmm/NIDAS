@@ -4,9 +4,12 @@ local parser = {}
 function parser.splitNumber(number, delim)
     delim = delim or ","
     if delim == "" then return tostring(number) end
+    -- 先把数字转成整数字符串，避免 tostring 对浮点/大数输出 "6e+15" 或 "1500000000000000.0"
+    -- （否则完全显示模式会混入小数点或科学计数 e）。
+    local intPart = math.floor(math.abs(number) + 0.5)
+    local string = tostring(intPart)
+    local sign = (number < 0) and -1 or 1
     local formattedNumber = {}
-    local string = tostring(math.abs(number))
-    local sign = number / math.abs(number)
     for i = 1, #string do
         local n = string:sub(i, i)
         formattedNumber[i] = n

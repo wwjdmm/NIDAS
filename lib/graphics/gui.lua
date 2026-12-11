@@ -334,7 +334,7 @@ function gui.colorSelection(x, y, colorList)
     gpu.setActiveBuffer(page)
     graphics.rectangle(1, 1, 5+longestName, 6+2*#colorTable, borderColor)
     graphics.rectangle(5, 3, longestName, 2+2*#colorTable, colors.black)
-    graphics.text(5, 3, "Custom")
+    graphics.text(5, 3, "自定义")
     for i = 1, #colorTable do
         graphics.text(5, 3+2*i, colorTable[i][1], colorTable[i][2])
         graphics.rectangle(2, 3+2*i, 2, 2, colorTable[i][2])
@@ -358,7 +358,7 @@ function gui.colorSelection(x, y, colorList)
     if touchX > x and touchX < x+longestName+4 and touchY > y and touchY < y+height then
         if touchY == y + 1 then
             if customColor ~= nil then
-                return tonumber(customColor), "Custom", longestName
+                return tonumber(customColor), "自定义", longestName
             else
                 return nil
             end
@@ -403,7 +403,7 @@ function gui.selectionBox(x, y, choices)
     end
 
     for i = 1, #choices do
-        if #choices[i].displayName > longestName then longestName = #choices[i].displayName end
+        if parser.displayWidth(choices[i].displayName) > longestName then longestName = parser.displayWidth(choices[i].displayName) end
     end
     longestName = longestName + 2
     local height = #choices + 2
@@ -447,9 +447,9 @@ local function setTextAttribute(x, y, tableToModify, tableValue, attribute, maxL
     local startValue = ""
     test = tableToModify
     if tableValue ~= nil then
-        startValue = tableToModify[tableValue][attribute] or "None"
+        startValue = tableToModify[tableValue][attribute] or ""
     else
-        startValue = tableToModify[attribute] or "None"
+        startValue = tableToModify[attribute] or ""
     end
     local value = gui.textInput(x, y, maxLength, startValue)
     if value ~= nil then
@@ -503,7 +503,7 @@ local function setBooleanAttribute(x, y, tableToModify, tableValue, attribute)
     local value = not startValue
     local color = borderColor
     local displayName = ""
-    if value then displayName = "Enabled"; color = primaryColor else displayName = "Disabled" end
+    if value then displayName = "已启用"; color = primaryColor else displayName = "已禁用" end
     graphics.text(x, y*2-1, displayName.." ", color)
     renderer.multicast()
     if value ~= nil then
@@ -519,9 +519,9 @@ local function setComponentAttribute(x, y, tableToModify, tableValue, attribute,
     local startValue = ""
     if type(componentType) == "string" then componentType = {componentType} end
     if tableValue ~= nil then
-        startValue = tableToModify[tableValue][attribute] or "None"
+        startValue = tableToModify[tableValue][attribute] or ""
     else
-        startValue = tableToModify[attribute] or "None"
+        startValue = tableToModify[attribute] or ""
     end
     local function contains(type)
         for i = 1, #componentType do
@@ -545,7 +545,7 @@ local function setComponentAttribute(x, y, tableToModify, tableValue, attribute,
         end
     end
     table.insert(components,
-    {displayName = "None",
+    {displayName = "无",
     value = "None",
     args = nil})
     local value = gui.selectionBox(x+2, y, components)
@@ -598,7 +598,8 @@ function gui.multiAttributeList(x, y, page, pageTable, attributeData, dataTable,
     dataValue = dataValue or nil
     local longestAttribute = 0
     for i = 1, #attributeData do
-        if #attributeData[i].name > longestAttribute then longestAttribute = #attributeData[i].name end
+        local w = parser.displayWidth(attributeData[i].name)
+        if w > longestAttribute then longestAttribute = w end
     end
     for i = 1, #attributeData do
         local attribute = attributeData[i].attribute
@@ -609,19 +610,19 @@ function gui.multiAttributeList(x, y, page, pageTable, attributeData, dataTable,
         graphics.context().gpu.setActiveBuffer(page)
         graphics.text(3, 2*y+2*i-1, name)
         if type == "string" then
-            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "None", setTextAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, maxLength}, maxLength, nil, true))
+            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "未设置", setTextAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, maxLength}, maxLength, nil, true))
         elseif type == "number" then
-            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "None", setNumberAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].minValue, attributeData[i].maxValue, maxLength}))
+            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "未设置", setNumberAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].minValue, attributeData[i].maxValue, maxLength}))
         elseif type == "color" then
-            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, colors[displayName] or "Custom", setColorAttribute,
+            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, colors[displayName] or "自定义", setColorAttribute,
             {x+longestAttribute+1, y+i, dataTable, dataValue, attribute}, _, displayName or attributeData[i].defaultValue))
         elseif type == "boolean" then
             local color = borderColor
-            if displayName then displayName = "Enabled"; color = primaryColor else displayName = "Disabled" end
+            if displayName then displayName = "已启用"; color = primaryColor else displayName = "已禁用" end
             table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName, setBooleanAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].defaultValue}, _, color))
         elseif type == "header" then --Do nothing
         elseif type == "component" then
-            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "None", setComponentAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].componentType, attributeData[i].nameTable}))
+            table.insert(pageTable, gui.smallButton(x+longestAttribute, y+i, displayName or attributeData[i].defaultValue or "未设置", setComponentAttribute, {x+longestAttribute+1, y+i, dataTable, dataValue, attribute, attributeData[i].componentType, attributeData[i].nameTable}))
         elseif type == "enum" then
             local label = displayName or attributeData[i].defaultValue or ""
             for j = 1, #attributeData[i].options do
