@@ -32,7 +32,9 @@ local colors = {
 }
 
 for name, value in pairs(colors) do
-    colors[value] = name
+    if type(value) == "number" then
+        colors[value] = name
+    end
 end
 
 -- 颜色中文显示名（英文 key -> 中文），用于 GUI 下拉与当前值显示。

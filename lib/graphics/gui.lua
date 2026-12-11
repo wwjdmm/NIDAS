@@ -321,7 +321,7 @@ function gui.colorSelection(x, y, colorList)
         y = renderer.getY()
     end
     for name, value in pairs(colorList) do
-        if type(name) == "string" then
+        if type(name) == "string" and type(value) == "number" then
             local displayName = colors.display(name)
             if parser.displayWidth(displayName) > longestName then longestName = parser.displayWidth(displayName) end
             table.insert(colorTable, {name, value})
