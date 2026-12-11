@@ -525,14 +525,14 @@ function powerDisplay.widget(glasses, data)
 			end
 			hudObjects[i].dynamic.maxVoltageCurrent.setText(maxCurrentString)
 
-			-- 左下角次要文字（下次更新/峰值电流）：不叠加两排偏移，保持创建时的固定位置。
-			-- 右对齐时按宽度反推起始 X 避免溢出；左对齐时使用创建时预设的位置。
+			-- 右下角次要文字（下次更新/峰值电流）：叠加两排偏移，加号向右移（与 currentEUOffset 一致）。
+			-- 右对齐时这组在右侧（x+w-30/35）；左对齐时在左侧（x+2），两种情况偏移都正确施加到该组。
 			if rightAlign then
-				hudObjects[i].dynamic.nextUpdateText.setPosition(rightAnchor(nextUpdateText, x, w, 30, 0.5), y+2*hDivisor+hProgress)
-				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(rightAnchor(maxCurrentString, x, w, 35, 0.5), y+2*hDivisor+hProgress + 5)
+				hudObjects[i].dynamic.nextUpdateText.setPosition(rightAnchor(nextUpdateText, x, w, 30, 0.5)+bottomRow1Offset, y+2*hDivisor+hProgress)
+				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(rightAnchor(maxCurrentString, x, w, 35, 0.5)+bottomRow2Offset, y+2*hDivisor+hProgress + 5)
 			else
-				hudObjects[i].dynamic.nextUpdateText.setPosition(x+2, y+2*hDivisor+hProgress)
-				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(x+2, y+2*hDivisor+hProgress + 5)
+				hudObjects[i].dynamic.nextUpdateText.setPosition(x+2+bottomRow1Offset, y+2*hDivisor+hProgress)
+				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(x+2+bottomRow2Offset, y+2*hDivisor+hProgress + 5)
 			end
 
             if energyData.energyPerTick >= 0 then
@@ -559,14 +559,14 @@ function powerDisplay.widget(glasses, data)
                 hudObjects[i].dynamic.output.setText("-" .. formatValue(energyData.output, rateFormat) .. " " .. energyUnit.."/t")
             end
 
-            -- 右下角两排文字：每排加一个独立的 X 偏移（与 currentEUOffset 同样的手动微调方式）。
+            -- 5分钟/1小时（input/output）：不再叠加两排偏移，保持创建时固定位置。
             -- 第一排 = input（+XX EU/t 或 5分钟）；第二排 = output（-XX EU/t 或 1小时）。
             if rightAlign then
-                hudObjects[i].dynamic.input.setPosition(x+7+bottomRow1Offset, y+2*hDivisor+hProgress)
-                hudObjects[i].dynamic.output.setPosition(x+1+bottomRow2Offset, y+2*hDivisor+hProgress + 6)
+                hudObjects[i].dynamic.input.setPosition(x+7, y+2*hDivisor+hProgress)
+                hudObjects[i].dynamic.output.setPosition(x+1, y+2*hDivisor+hProgress + 6)
             else
-                hudObjects[i].dynamic.input.setPosition(x+w-45+bottomRow1Offset, y+2*hDivisor+hProgress)
-                hudObjects[i].dynamic.output.setPosition(x+w-39+bottomRow2Offset, y+2*hDivisor+hProgress + 6)
+                hudObjects[i].dynamic.input.setPosition(x+w-45, y+2*hDivisor+hProgress)
+                hudObjects[i].dynamic.output.setPosition(x+w-39, y+2*hDivisor+hProgress + 6)
             end
 
             local fillTimeString = ""
