@@ -101,6 +101,34 @@ local function changeGlasses(glassAddress, data)
     refresh(x, y, gui, graphics, renderer, page)
 end
 
+-- 一键清理所有已不在线的眼镜配置（换眼镜后旧眼镜离线，残留的配置项会一直占着）。
+-- 只删除「当前 component.list() 里看不到」的条目，在线眼镜的配置不受影响。
+local function cleanOfflineGlasses(data)
+    -- 收集当前在线的 glasses 地址
+    local online = {}
+    for address, componentType in component.list() do
+        if componentType == "glasses" then
+            online[address] = true
+        end
+    end
+    -- 删除离线条目，并移除其 HUD 渲染对象（离线眼镜本身无渲染对象，remove 是安全的 no-op）
+    for address in pairs(glassData) do
+        if not online[address] then
+            glassData[address] = nil
+            powerDisplay.remove(address)
+            fluidDisplay.remove(address)
+            toolbar.remove(address)
+        end
+    end
+    -- 落盘并重建渲染列表
+    save()
+    selectedGlasses = "None"
+    -- 刷新配置界面
+    local x, y, gui, graphics, renderer, page = table.unpack(data)
+    renderer.removeObject(currentConfigWindow)
+    refresh(x, y, gui, graphics, renderer, page)
+end
+
 function hud.configure(x, y, gui, graphics, renderer, page)
     local renderingData = {x, y, gui, graphics, renderer, page}
     graphics.context().gpu.setActiveBuffer(page)
@@ -119,6 +147,7 @@ function hud.configure(x, y, gui, graphics, renderer, page)
     local _, ySize = graphics.context().gpu.getBufferSize(page)
     table.insert(currentConfigWindow, gui.smallButton(x+19, y+2, selectedGlasses, gui.selectionBox, {x+24, y+2, onActivation}))
     table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "Save Configuration", save))
+    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-7, "Remove Offline Glasses", function() cleanOfflineGlasses(renderingData) end))
 
     if selectedGlasses ~= "None" then
         local attributeChangeList = {
