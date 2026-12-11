@@ -151,7 +151,7 @@ function hud.configure(x, y, gui, graphics, renderer, page)
     local _, ySize = graphics.context().gpu.getBufferSize(page)
     table.insert(currentConfigWindow, gui.smallButton(x+19, y+2, selectedGlasses == "None" and "未选择" or selectedGlasses, gui.selectionBox, {x+24, y+2, onActivation}))
     table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-4, "保存配置", save))
-    table.insert(currentConfigWindow, gui.bigButton(x+2, y+tonumber(ySize)-7, "清除离线眼镜", function() cleanOfflineGlasses(renderingData) end))
+    table.insert(currentConfigWindow, gui.bigButton(x+14, y+tonumber(ySize)-4, "清除离线眼镜", function() cleanOfflineGlasses(renderingData) end))
 
     if selectedGlasses ~= "None" then
         local attributeChangeList = {

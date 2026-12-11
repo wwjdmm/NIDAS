@@ -26,7 +26,8 @@ function gui.accentColor() return accentColor end
 --  args = Arguments to pass to the button
 --  [width] = Optional width to force the button to be a certain width. Defaults to the length of the text + 2
 function gui.bigButton(x, y, text, onClick, args, width, suppressFlash)
-    width = width or #text+2
+    text = tostring(text)
+    width = width or parser.displayWidth(text)+2
     local gpu = graphics.context().gpu
     local page = renderer.createObject(x, y, width, 3, true)
     gpu.setActiveBuffer(page)
@@ -42,10 +43,10 @@ function gui.bigButton(x, y, text, onClick, args, width, suppressFlash)
     middle = middle .. "│"
     bottom = bottom .. "╯"
     graphics.outline(1, 1, {top, middle, bottom}, primaryColor)
-    graphics.text(width/2 - #text/2 + 1, 3, text, accentColor)
+    graphics.text(width/2 - parser.displayWidth(text)/2 + 1, 3, text, accentColor)
     local function flash()
         graphics.outline(x, y*2-1, {top, middle, bottom}, accentColor)
-        graphics.text(x+width/2 - #text/2, y*2+1, text, accentColor)
+        graphics.text(x+width/2 - parser.displayWidth(text)/2, y*2+1, text, accentColor)
         local function done()
             gpu.bitblt(0, x, y, width, 3, page, 1, 1)
         end
@@ -64,7 +65,7 @@ end
 function gui.smallButton(x, y, text, onClick, args, width, color, leftAlign)
     color = color or primaryColor
     text = tostring(text)
-    width = width or #text+2
+    width = width or parser.displayWidth(text)+2
     leftAlign = leftAlign or false
     local gpu = graphics.context().gpu
     local page = renderer.createObject(x, y, width, 1, true)
@@ -72,7 +73,7 @@ function gui.smallButton(x, y, text, onClick, args, width, color, leftAlign)
     if leftAlign then
         graphics.text(2, 1, text, color)
     else
-        graphics.text(math.ceil(width/2 - #text/2 + 1), 1, text, color)
+        graphics.text(math.ceil(width/2 - parser.displayWidth(text)/2 + 1), 1, text, color)
     end
     renderer.setClickable(page, onClick, args, {x, y}, {x+width, y+1})
     gpu.setActiveBuffer(0)
@@ -99,7 +100,7 @@ function gui.listFrame(x, y, width, height, title)
     gpu.setActiveBuffer(page)
     graphics.outline(1, 1, borders, borderColor)
     if title ~= nil then
-        graphics.text(math.ceil(1+width/2-#title/2), 3, title, borderColor)
+        graphics.text(math.ceil(1+width/2-parser.displayWidth(title)/2), 3, title, borderColor)
     end
     gpu.setActiveBuffer(0)
     return page
@@ -595,7 +596,7 @@ local function setEnumAttribute(x, y, tableToModify, tableValue, attribute, opti
 end
 
 function gui.multiAttributeList(x, y, page, pageTable, attributeData, dataTable, dataValue, maxLength)
-    maxLength = maxLength or 20
+    maxLength = maxLength or 30
     dataValue = dataValue or nil
     local longestAttribute = 0
     for i = 1, #attributeData do
