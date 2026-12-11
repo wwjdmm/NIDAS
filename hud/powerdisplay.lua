@@ -415,7 +415,9 @@ function powerDisplay.widget(glasses, data)
                 currentEUOffset = glasses[i][9] or 0,
                 owner           = glasses[i][10],
                 numberFormat    = glasses[i][11] or "metric",
-                rateFormat      = glasses[i][12] or "metric"
+                rateFormat      = glasses[i][12] or "metric",
+                bottomRow1Offset = glasses[i][13] or 0,
+                bottomRow2Offset = glasses[i][14] or 0
             })
         end
     end
@@ -431,6 +433,8 @@ function powerDisplay.widget(glasses, data)
             local currentEUOffset = hudObjects[i].currentEUOffset or 0
             local numberFormat = hudObjects[i].numberFormat or "metric"
             local rateFormat = hudObjects[i].rateFormat or "metric"
+            local bottomRow1Offset = hudObjects[i].bottomRow1Offset or 0
+            local bottomRow2Offset = hudObjects[i].bottomRow2Offset or 0
 
             -- 计算位置 - 根据rightAlign配置决定
             local screenWidth = screen.size(hudObjects[i].resolution, hudObjects[i].scale)[1]
@@ -496,17 +500,9 @@ function powerDisplay.widget(glasses, data)
                 end
             end
 
-            --Show LSC EU if wireless mode, and if the bound player matches the configured owner.
-            -- owner 来自配置（Glass Owner），为空时对任何绑定玩家都显示无线 EU 信息。
-            local ok, boundPlayer = pcall(function() return hudObjects[i].glasses.getBindPlayers() end)
-            if not ok then boundPlayer = nil end
-            local owner = hudObjects[i].owner
-            local showWirelessEU = (owner == nil or owner == "" or owner == "None")
-                or (boundPlayer == owner)
-            if energyData.wirelessMode and showWirelessEU then
-                hudObjects[i].dynamic.wirelessEU.setText(parser.metricNumber(math.abs(math.floor(data.storedEU))).." "..energyUnit)
-
-            end
+            -- 无线模式的 LSC 储能显示已停用：它原先显示在百分比旁边（6.0P EU），
+            -- 会和 currentEU 混淆，且信息重复，故直接不再显示。
+            hudObjects[i].dynamic.wirelessEU.setText("")
 
             local hIOString = ""
             hIOString = formatValue(energyData.energyPerTick, rateFormat)
@@ -529,10 +525,14 @@ function powerDisplay.widget(glasses, data)
 			end
 			hudObjects[i].dynamic.maxVoltageCurrent.setText(maxCurrentString)
 
-			-- 右对齐模式下，右侧的次要文字也按宽度反推起始 X，避免超出屏幕
+			-- 右下角次要文字（下次更新/峰值电流）也叠加两排偏移：第一排=nextUpdateText，第二排=maxVoltageCurrent。
+			-- 右对齐时按宽度反推起始 X 避免溢出；左对齐时使用创建时预设的位置。
 			if rightAlign then
-				hudObjects[i].dynamic.nextUpdateText.setPosition(rightAnchor(nextUpdateText, x, w, 30, 0.5), y+2*hDivisor+hProgress)
-				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(rightAnchor(maxCurrentString, x, w, 35, 0.5), y+2*hDivisor+hProgress + 5)
+				hudObjects[i].dynamic.nextUpdateText.setPosition(rightAnchor(nextUpdateText, x, w, 30, 0.5)+bottomRow1Offset, y+2*hDivisor+hProgress)
+				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(rightAnchor(maxCurrentString, x, w, 35, 0.5)+bottomRow2Offset, y+2*hDivisor+hProgress + 5)
+			else
+				hudObjects[i].dynamic.nextUpdateText.setPosition(x+2+bottomRow1Offset, y+2*hDivisor+hProgress)
+				hudObjects[i].dynamic.maxVoltageCurrent.setPosition(x+2+bottomRow2Offset, y+2*hDivisor+hProgress + 5)
 			end
 
             if energyData.energyPerTick >= 0 then
@@ -557,6 +557,16 @@ function powerDisplay.widget(glasses, data)
             else
                 hudObjects[i].dynamic.input.setText("+" .. formatValue(energyData.input, rateFormat) .. " " .. energyUnit.."/t")
                 hudObjects[i].dynamic.output.setText("-" .. formatValue(energyData.output, rateFormat) .. " " .. energyUnit.."/t")
+            end
+
+            -- 右下角两排文字：每排加一个独立的 X 偏移（与 currentEUOffset 同样的手动微调方式）。
+            -- 第一排 = input（+XX EU/t 或 5分钟）；第二排 = output（-XX EU/t 或 1小时）。
+            if rightAlign then
+                hudObjects[i].dynamic.input.setPosition(x+7+bottomRow1Offset, y+2*hDivisor+hProgress)
+                hudObjects[i].dynamic.output.setPosition(x+1+bottomRow2Offset, y+2*hDivisor+hProgress + 6)
+            else
+                hudObjects[i].dynamic.input.setPosition(x+w-45+bottomRow1Offset, y+2*hDivisor+hProgress)
+                hudObjects[i].dynamic.output.setPosition(x+w-39+bottomRow2Offset, y+2*hDivisor+hProgress + 6)
             end
 
             local fillTimeString = ""

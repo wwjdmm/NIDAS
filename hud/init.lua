@@ -29,7 +29,7 @@ local function load()
         local glasses = component.proxy(address)
         if glasses then
             ar.clear(glasses)
-            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat}) end
+            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat, data.bottomRow1Offset, data.bottomRow2Offset}) end
             if data.fluidDisplay then table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
             if data.toolbar then table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign}) end
             if data.notifications then table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
@@ -63,7 +63,7 @@ local function save()
 
     for address, data in pairs(glassData) do
         if data.energyDisplay then
-            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat})
+            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat, data.bottomRow1Offset, data.bottomRow2Offset})
             powerDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
             powerDisplay.remove(address)
         end
@@ -172,6 +172,8 @@ function hud.configure(x, y, gui, graphics, renderer, page)
                 {displayName = "科学计数 (1.2e9)", value = "sci"},
             }},
             {name = "当前电量偏移",    attribute = "currentEUOffset",  type = "number",    defaultValue = 0},
+            {name = "底行一排偏移",    attribute = "bottomRow1Offset",  type = "number",    defaultValue = 0},
+            {name = "底行二排偏移",    attribute = "bottomRow2Offset",  type = "number",    defaultValue = 0},
             {name = "UTC 时区偏移",    attribute = "offset",           type = "number",    defaultValue = 0},
             {name = "主色",            attribute = "primaryColor",     type = "color",     defaultValue = colors.electricBlue},
             {name = "强调色",          attribute = "accentColor",      type = "color",     defaultValue = colors.magenta},

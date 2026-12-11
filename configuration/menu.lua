@@ -13,14 +13,14 @@ local location = {x = 2, y = 1}
 local configurationData = {}
 
 local modules = {
-    {name = "HUD", module = "hud", desc = descriptions.hud},
-    {name = "Primary Server", module = "server", desc = descriptions.server},
-    {name = "Power Control", module = "modules.tools.powerControl", desc = descriptions.powerControl},
-    {name = "Machine Display", module = "modules.displays.machineDisplay", desc = descriptions.machineDisplay},
-    {name = "Infusion", module = "modules.infusion", desc = descriptions.infusion},
-    {name = "Autostocker", module = "modules.tools.autostocker", desc = descriptions.autostocker},
-    {name = "Fluid Selector", module = "modules.displays.fluidSelector", desc = descriptions.fluidSelector},
-    {name = "Ore Processing", module = "modules.tools.OreProcessing", desc = descriptions.OreProcessing}
+    {name = "抬头显示", module = "hud", desc = descriptions.hud},
+    {name = "主服务器", module = "server", desc = descriptions.server},
+    {name = "电力控制", module = "modules.tools.powerControl", desc = descriptions.powerControl},
+    {name = "机器显示", module = "modules.displays.machineDisplay", desc = descriptions.machineDisplay},
+    {name = "注魔", module = "modules.infusion", desc = descriptions.infusion},
+    {name = "自动补货", module = "modules.tools.autostocker", desc = descriptions.autostocker},
+    {name = "流体选择", module = "modules.displays.fluidSelector", desc = descriptions.fluidSelector},
+    {name = "矿物处理", module = "modules.tools.OreProcessing", desc = descriptions.OreProcessing}
 }
 local processes = {}
 
@@ -85,10 +85,10 @@ local function activate(module, displayName, desc, skipRendering)
         location.y,
         selectionBoxWidth,
         graphics.context().height - 5,
-        "Activate",
+        "启用",
         activate,
         modules,
-        "Available",
+        "可用",
         selector
     )
     deselector =
@@ -97,10 +97,10 @@ local function activate(module, displayName, desc, skipRendering)
         location.y,
         selectionBoxWidth,
         graphics.context().height - 5,
-        "Disable",
+        "禁用",
         deactivateVar,
         processes,
-        "Active",
+        "已启用",
         deselector
     )
     if not skipRendering then
@@ -125,10 +125,10 @@ local function deactivate(module)
         location.y,
         selectionBoxWidth,
         graphics.context().height - 5,
-        "Activate",
+        "启用",
         activate,
         modules,
-        "Available",
+        "可用",
         selector
     )
     deselector =
@@ -137,10 +137,10 @@ local function deactivate(module)
         location.y,
         selectionBoxWidth,
         graphics.context().height - 5,
-        "Disable",
+        "禁用",
         deactivate,
         processes,
-        "Active",
+        "已启用",
         deselector
     )
     renderer.update()
@@ -227,7 +227,7 @@ local function activator(x, y, width, height, functionName, mainFunction, dataSo
                 args = {dataSource[i].module, dataSource[i].name, dataSource[i].desc}
             },
             {
-                displayName = "Info",
+                displayName = "信息",
                 value = infoScreen,
                 args = {
                     location.x + 2 * selectionBoxWidth + 2,
@@ -239,7 +239,7 @@ local function activator(x, y, width, height, functionName, mainFunction, dataSo
                 }
             },
             {
-                displayName = "Configure",
+                displayName = "配置",
                 value = configScreen,
                 args = {
                     location.x + 2 * selectionBoxWidth + 2,
@@ -285,7 +285,7 @@ local function saveSettings()
         location.y,
         graphics.context().width - (location.x + 2 * selectionBoxWidth + 2),
         graphics.context().height - 5,
-        "NIDAS Settings",
+        "NIDAS 设置",
         menu
     )
     renderer.update()
@@ -297,32 +297,32 @@ function menu.configure(x, y, _, _, _, page)
     local currentConfigWindow = {}
     local attributeChangeList = {
         {
-            name = "Primary Screen",
+            name = "主屏幕",
             attribute = "primaryScreen",
             type = "component",
             defaultValue = component.screen.address,
             componentType = "screen"
         },
         {
-            name = "Resolution (X)",
+            name = "分辨率 (X)",
             attribute = "xRes",
             type = "number",
             defaultValue = 125,
             minValue = 80,
             maxValue = 160
         },
-        {name = "Resolution (Y)", attribute = "yRes", type = "number", defaultValue = 35, minValue = 20, maxValue = 50},
-        {name = "Primary Color", attribute = "primaryColor", type = "color", defaultValue = colors.electricBlue},
-        {name = "Accent Color", attribute = "accentColor", type = "color", defaultValue = colors.magenta},
-        {name = "Border Color", attribute = "borderColor", type = "color", defaultValue = colors.gray},
+        {name = "分辨率 (Y)", attribute = "yRes", type = "number", defaultValue = 35, minValue = 20, maxValue = 50},
+        {name = "主色", attribute = "primaryColor", type = "color", defaultValue = colors.electricBlue},
+        {name = "强调色", attribute = "accentColor", type = "color", defaultValue = colors.magenta},
+        {name = "边框色", attribute = "borderColor", type = "color", defaultValue = colors.gray},
         {name = "", attribute = nil, type = "header", defaultValue = nil},
-        {name = "Autorun", attribute = "autorun", type = "boolean", defaultValue = false},
-        {name = "Legacy Text Scaling", attribute = "legacyScaling", type = "boolean", defaultValue = false},
-        {name = "Multicasting", attribute = "multicasting", type = "boolean", defaultValue = true},
-        {name = "Developer Mode", attribute = "debug", type = "boolean", defaultValue = false}
+        {name = "自启动", attribute = "autorun", type = "boolean", defaultValue = false},
+        {name = "旧版文字缩放", attribute = "legacyScaling", type = "boolean", defaultValue = false},
+        {name = "多播", attribute = "multicasting", type = "boolean", defaultValue = true},
+        {name = "开发者模式", attribute = "debug", type = "boolean", defaultValue = false}
     }
     gui.multiAttributeList(x + 3, y + 3, page, currentConfigWindow, attributeChangeList, configurationData)
-    table.insert(currentConfigWindow, gui.bigButton(x + 2, y + tonumber(ySize) - 4, "Save Configuration", saveSettings))
+    table.insert(currentConfigWindow, gui.bigButton(x + 2, y + tonumber(ySize) - 4, "保存配置", saveSettings))
     renderer.update()
     return currentConfigWindow
 end
@@ -346,9 +346,17 @@ end
 
 local function updateAvailable()
     local version = require("nidas_version")
-    require("shell").execute(
-        "wget https://ghproxy.net/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/nidas_version.lua /home/NIDAS/available_version.lua -f -q"
-    )
+    local availableURLs = {
+        "https://gcore.jsdelivr.net/gh/wwjdmm/NIDAS@master/nidas_version.lua",
+        "https://ghfast.top/https://raw.githubusercontent.com/wwjdmm/NIDAS/master/nidas_version.lua",
+        "https://raw.githubusercontent.com/wwjdmm/NIDAS/master/nidas_version.lua"
+    }
+    for i = 1, #availableURLs do
+        shell.execute("wget -f -q " .. availableURLs[i] .. " /home/NIDAS/available_version.lua")
+        if io.open("/home/NIDAS/available_version.lua", "r") then
+            break
+        end
+    end
     -- A failed download must not break the settings menu, so the version file is
     -- loaded defensively: no network simply means "no update available".
     local loaded, availableVersion = pcall(require, "available_version")
@@ -368,10 +376,10 @@ local function generateMenu()
         location.y,
         selectionBoxWidth,
         graphics.context().height - 5,
-        "Activate",
+        "启用",
         activate,
         modules,
-        "Available",
+        "可用",
         selector
     )
     deselector =
@@ -380,32 +388,32 @@ local function generateMenu()
         location.y,
         selectionBoxWidth,
         graphics.context().height - 5,
-        "Disable",
+        "禁用",
         deactivate,
         processes,
-        "Active",
+        "已启用",
         deselector
     )
-    gui.bigButton(location.x, location.y + graphics.context().height - 5, "Run", switchRunStatus)
-    gui.bigButton(location.x + 5, location.y + graphics.context().height - 5, "Save", save)
-    gui.bigButton(location.x + 11, location.y + graphics.context().height - 5, "Reboot", reboot)
-    gui.bigButton(location.x + 19, location.y + graphics.context().height - 5, "Shell", interrupt)
+    gui.bigButton(location.x, location.y + graphics.context().height - 5, "运行", switchRunStatus)
+    gui.bigButton(location.x + 5, location.y + graphics.context().height - 5, "保存", save)
+    gui.bigButton(location.x + 11, location.y + graphics.context().height - 5, "重启", reboot)
+    gui.bigButton(location.x + 19, location.y + graphics.context().height - 5, "命令行", interrupt)
     gui.bigButton(
         location.x + 26,
         location.y + graphics.context().height - 5,
-        "Settings",
+        "设置",
         configScreen,
         {
             location.x + 2 * selectionBoxWidth + 2,
             location.y,
             graphics.context().width - (location.x + 2 * selectionBoxWidth + 2),
             graphics.context().height - 5,
-            "NIDAS Settings",
+            "NIDAS 设置",
             menu
         }
     )
     if updateAvailable() then
-        gui.smallButton(graphics.context().width - 21, graphics.context().height, "Update available!", update)
+        gui.smallButton(graphics.context().width - 21, graphics.context().height, "发现更新！", update)
     end
     gui.smallLogo(graphics.context().width - 20, graphics.context().height - 4, require("nidas_version"))
     addWindowButtons()

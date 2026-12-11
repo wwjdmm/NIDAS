@@ -4,10 +4,11 @@ local parser = {}
 function parser.splitNumber(number, delim)
     delim = delim or ","
     if delim == "" then return tostring(number) end
-    -- 先把数字转成整数字符串，避免 tostring 对浮点/大数输出 "6e+15" 或 "1500000000000000.0"
-    -- （否则完全显示模式会混入小数点或科学计数 e）。
+    -- 先把数字转成整数字符串。用 "%0.f" 强制定点输出，避免 Lua 的 tostring 对
+    -- 6e15 这类大浮点数输出 "6e+15" 或 "1500000000000000.0"（完全显示模式会
+    -- 混入小数点或科学计数 e）。
     local intPart = math.floor(math.abs(number) + 0.5)
-    local string = tostring(intPart)
+    local string = string.format("%.0f", intPart)
     local sign = (number < 0) and -1 or 1
     local formattedNumber = {}
     for i = 1, #string do
