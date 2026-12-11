@@ -35,11 +35,11 @@ local function updateMaxEU(value)
 end
 
 local function getMaxEU()
-    file = io.open("/home/NIDAS/settings/maxWireless", "r")
+    local file = io.open("/home/NIDAS/settings/maxWireless", "r")
     local maxValue = 10e5
     if file ~= nil then
         local data = serialization.unserialize(file:read("*a"))
-        if maxValue then
+        if data and data.maxCapacity then
             maxValue = data.maxCapacity
         end
         file:close()
@@ -393,7 +393,8 @@ function powerDisplay.widget(glasses, data)
                 heigth          = 29,
                 compactMode     = glasses[i][7] or false,
                 rightAlign      = glasses[i][8] or false,
-                currentEUOffset = glasses[i][9] or 0
+                currentEUOffset = glasses[i][9] or 0,
+                owner           = glasses[i][10]
             })
         end
     end
@@ -422,7 +423,7 @@ function powerDisplay.widget(glasses, data)
             if #hudObjects[i].static == 0 and #hudObjects[i].glasses ~= nil then
                 local borderColor = hudObjects[i].borderColor
                 local primaryColor = hudObjects[i].primaryColor
-                local accentColor = hudObjects[i].accentColord
+                local accentColor = hudObjects[i].accentColor
 
                 -- 根据对齐模式选择创建HUD的方式
                 if rightAlign then
@@ -483,8 +484,14 @@ function powerDisplay.widget(glasses, data)
                 end
             end
 
-            --Show LSC EU if wireless mode, and if you are Sampsa :)
-            if energyData.wirelessMode and hudObjects[i].glasses.getBindPlayers() == "Admin_XiaoMai" then
+            --Show LSC EU if wireless mode, and if the bound player matches the configured owner.
+            -- owner 来自配置（Glass Owner），为空时对任何绑定玩家都显示无线 EU 信息。
+            local ok, boundPlayer = pcall(function() return hudObjects[i].glasses.getBindPlayers() end)
+            if not ok then boundPlayer = nil end
+            local owner = hudObjects[i].owner
+            local showWirelessEU = (owner == nil or owner == "" or owner == "None")
+                or (boundPlayer == owner)
+            if energyData.wirelessMode and showWirelessEU then
                 hudObjects[i].dynamic.wirelessEU.setText(parser.metricNumber(math.abs(math.floor(data.storedEU))).." "..energyUnit)
 
             end

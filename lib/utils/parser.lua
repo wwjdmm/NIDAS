@@ -51,6 +51,25 @@ end
 function parser.percentage(number) return
     (math.floor(number * 1000) / 10) .. "%" end
 
+-- 按点号逐段比较版本号，避免 tonumber("1.7") > tonumber("1.68") 之类的误判。
+-- 返回 1 表示 a 更新，-1 表示 b 更新，0 表示相同。
+-- 逐段按数字比较，这样 "1.10" 会正确大于 "1.9"。
+function parser.compareVersions(a, b)
+    a = tostring(a or "")
+    b = tostring(b or "")
+    local aParts, bParts = {}, {}
+    for part in a:gmatch("%d+") do table.insert(aParts, tonumber(part)) end
+    for part in b:gmatch("%d+") do table.insert(bParts, tonumber(part)) end
+    local n = math.max(#aParts, #bParts)
+    for i = 1, n do
+        local av = aParts[i] or 0
+        local bv = bParts[i] or 0
+        if av > bv then return 1 end
+        if av < bv then return -1 end
+    end
+    return 0
+end
+
 -- 估算文本在 OpenGlasses 上的显示宽度：ASCII 记 1 单位，CJK（UTF-8 多字节）记 2 单位。
 -- 用于按文字宽度反推位置；直接用 #（字节数）会把中文算得过宽。
 function parser.displayWidth(text)

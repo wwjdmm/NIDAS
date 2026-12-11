@@ -60,6 +60,7 @@ function fluidDisplay.widget(glasses, fluids, configuration)
         for i = 1, #hudObjects do
             if hudObjects[i] then
                 if hudObjects[i].width == 0 then hudObjects[i].width = screen.size(hudObjects[i].resolution, hudObjects[i].scale)[1] end
+                local selectedFluids = nil
                 if configuration then
                     selectedFluids = configuration[hudObjects[i].glasses.address]
                 end

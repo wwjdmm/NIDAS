@@ -4,6 +4,7 @@ local renderer = require("lib.graphics.renderer")
 local serialization = require("serialization")
 local colors = require("lib.graphics.colors")
 local descriptions = require("configuration.descriptions")
+local parser = require("lib.utils.parser")
 
 local component = require("component")
 
@@ -351,12 +352,7 @@ local function updateAvailable()
     -- A failed download must not break the settings menu, so the version file is
     -- loaded defensively: no network simply means "no update available".
     local loaded, availableVersion = pcall(require, "available_version")
-    local current = tonumber(version)
-    local available = loaded and tonumber(availableVersion)
-    if current and available and current < available then
-        return true
-    end
-    return false
+    return loaded and parser.compareVersions(availableVersion, version) > 0
 end
 
 local function reboot()

@@ -17,7 +17,7 @@ local toolbarUsers = {}
 local notificationsUsers = {}
 local fluidMaximums = {}
 local fluidData = {}
-fluidConfiguration = {}
+local fluidConfiguration = {}
 local function load()
     local file = io.open("/home/NIDAS/settings/hudConfig", "r")
     if file ~= nil then
@@ -29,15 +29,15 @@ local function load()
         local glasses = component.proxy(address)
         if glasses then
             ar.clear(glasses)
-            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor, data.compactMode, data.rightAlign, data.currentEUOffset}) end
-            if data.fluidDisplay then table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor}) end
-            if data.toolbar then table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor, data.rightAlign}) end
-            if data.notifications then table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor}) end
+            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner}) end
+            if data.fluidDisplay then table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
+            if data.toolbar then table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign}) end
+            if data.notifications then table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
         end
     end
     file = io.open("/home/NIDAS/settings/fluidData", "r")
     if file ~= nil then
-        fluidMaximums = serialization.unserialize(file:read("*a"))
+        fluidMaximums = serialization.unserialize(file:read("*a")) or {}
         for k, v in pairs(fluidMaximums) do
             fluidData[k] = {max=v.max, amount=0, name=v.name, id=k}
         end
@@ -45,7 +45,7 @@ local function load()
     end
     file = io.open("/home/NIDAS/settings/userFluids", "r")
     if file ~= nil then
-        fluidConfiguration = serialization.unserialize(file:read("*a"))
+        fluidConfiguration = serialization.unserialize(file:read("*a")) or {}
         file:close()
     end
 end
@@ -63,22 +63,22 @@ local function save()
 
     for address, data in pairs(glassData) do
         if data.energyDisplay then
-            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor, data.compactMode, data.rightAlign, data.currentEUOffset})
+            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner})
             powerDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
             powerDisplay.remove(address)
         end
         if data.fluidDisplay then
-            table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor})
+            table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta})
             fluidDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
             fluidDisplay.remove(address)
         end
         if data.toolbar then
-            table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor, data.rightAlign})
+            table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign})
             toolbar.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
             toolbar.remove(address)
         end
         if data.notifications then
-            table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor})
+            table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta})
             --notifications.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
         end
     end
@@ -186,14 +186,14 @@ local function updateFluidData()
                 local data = fluidMaximums[id]
                 local maximum = 0
                 if not data then
-                    maxium = getMax(amount)
-                    fluidMaximums[id] = {max=maxium, name=name}
+                    maximum = getMax(amount)
+                    fluidMaximums[id] = {max=maximum, name=name}
                     doSave = true
                 else
                     maximum = data.max
                     if data.max < amount then
-                        maxium = getMax(amount)
-                        fluidMaximums[id] = {max=maxium, name=name}
+                        maximum = getMax(amount)
+                        fluidMaximums[id] = {max=maximum, name=name}
                         doSave = true
                     end
                 end
@@ -218,7 +218,7 @@ function hud.updateFluidSettings()
     end
     for address, data in pairs(glassData) do
         fluidDisplay.remove(address)
-        table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.accentColor})
+        table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta})
         fluidDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
     end
 end
