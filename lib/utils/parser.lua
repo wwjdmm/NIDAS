@@ -25,9 +25,18 @@ end
 function parser.metricNumber(number, format)
     format = format or "%.1f"
     if math.abs(number) < 1000 then return tostring(math.floor(number)) end
+    -- 先处理非有限数，避免下面除以 1000^power 时得到 nan 或一直越界。
+    if number ~= number then return "nan" end
+    if number == math.huge then return "inf" end
+    if number == -math.huge then return "-inf" end
     local suffixes = {"k", "M", "G", "T", "P", "E", "Z", "Y"}
     local power = 1
-    while math.abs((number / 1000 ^ power)) > 1000 do power = power + 1 end
+    -- 后缀表到 Y 为止；更大的数（例如 LSC 的 EU 超过 1e27）没有对应后缀，
+    -- 改用科学计数法，否则 power 会越界、suffixes[power] 为 nil 导致拼接崩溃。
+    while power < #suffixes and math.abs((number / 1000 ^ power)) > 1000 do power = power + 1 end
+    if math.abs((number / 1000 ^ power)) > 1000 then
+        return string.format("%.2e", number)
+    end
     return tostring(string.format(format, (number / 1000 ^ power)))..suffixes[power]
 end
 
