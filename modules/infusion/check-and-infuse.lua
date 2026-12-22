@@ -34,7 +34,7 @@ local function setCheckAndInfuse(namespace)
                 namespace.infusionData.centerPedestalNumber,
                 namespace.infusionData.outputSlotNumber
             )
-            os.sleep(0)
+            os.sleep(0.05)
         end
     end
 
@@ -85,7 +85,7 @@ local function setCheckAndInfuse(namespace)
                             1
                         )
                         itemLabel = item and item.label
-                        os.sleep(0)
+                        os.sleep(0.05)
                     end
 
                     -- Starts the infusion
@@ -130,7 +130,7 @@ local function setCheckAndInfuse(namespace)
                             namespace.infusionData.centerPedestalNumber,
                             1
                         ) or {}
-                        os.sleep(0)
+                        os.sleep(0.05)
                     end
 
                     emptyCenterPedestal()

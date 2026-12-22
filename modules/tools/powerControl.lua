@@ -16,7 +16,7 @@ local function save(data)
     disableLevel = tonumber(powerControlData.disableLevel)
     if enableLevel ~= nil and disableLevel ~= nil and powerControlData.address ~= nil then
         file:write(serialization.serialize(powerControlData))
-        os.sleep()
+        os.sleep(0.05)
         file:close()
     end
 end

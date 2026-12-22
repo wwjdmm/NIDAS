@@ -429,7 +429,9 @@ local function main()
             processes[i].returnValue = p.func.update(serverData, table.unpack(p.args or {}))
         end
     end
-    os.sleep()
+    -- OpenComputers 1.8.x 的 event.pull(0) 会直接返回、不让出执行权；
+    -- 这里必须用正数超时，否则主循环会被 OC 的看门狗判为 too long without yielding。
+    os.sleep(0.05)
 end
 
 local function update()

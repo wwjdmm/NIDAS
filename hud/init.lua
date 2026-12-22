@@ -245,8 +245,10 @@ local function updateFluidData()
                 fluidData[id] = {amount=amount, name=name, max=maximum, id=id}
             end
             iter = iter + 1
-            if iter == 20 then
-                os.sleep()
+            if iter % 100 == 0 then
+                -- 必须给正数超时：OC 1.8.x 的 os.sleep(0) 不保证 yield。
+                -- 使用取模而不是 ==，否则流体很多时只在第 20 个让出一次。
+                os.sleep(0.05)
             end
         end
         if doSave then

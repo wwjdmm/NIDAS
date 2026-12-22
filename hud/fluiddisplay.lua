@@ -116,7 +116,7 @@ function fluidDisplay.widget(glasses, fluids, configuration)
                     for j, f in pairs(selectedFluids) do
                         createFluidDisplay(w - displayWidth, startH + 2*hBar * (j-1), fluids[f.id], j)
                         if j % 5 == 0 then
-                            os.sleep()
+                            os.sleep(0.05)
                         end
                     end
                     table.insert(hudObjects[i].static, ar.quad(hudObjects[i].glasses, {w - displayWidth, startH + 2*hBar * fluidsToDisplay}, {w - displayWidth + hBar, startH + 2*hBar * fluidsToDisplay + hBar}, {w, startH + 2*hBar * fluidsToDisplay+hBar}, {w, startH + 2*hBar * fluidsToDisplay}, borderColor))--Bottom Bar
@@ -125,6 +125,7 @@ function fluidDisplay.widget(glasses, fluids, configuration)
                     table.insert(hudObjects[i].static, ar.rectangle(hudObjects[i].glasses, {w-displayWidth-1 + hBar, startH + fluidsToDisplay * 2 * hBar-5 + hBar}, displayWidth - hBar + 2, 1, accentColor, 0.8)) --Background
                 end
                 --Update loop
+                local updatedFluids = 0
                 for _, f in pairs(selectedFluids) do
                     local x = w - displayWidth
                     local fluid = fluids[f.id]
@@ -150,6 +151,11 @@ function fluidDisplay.widget(glasses, fluids, configuration)
                         hudObjects[i].dynamic[fluid.id.."bar"].setVertex(3, w, startH + 2*hBar * fluidData[fluid.id].position+hBar*2)
                     end
                     hudObjects[i].dynamic[fluid.id.."text"].setText(amountString)
+                    updatedFluids = updatedFluids + 1
+                    if updatedFluids % 10 == 0 then
+                        -- 显示列表较长时分批让出执行权，避免超过单帧时间预算。
+                        os.sleep(0.05)
+                    end
                 end
             end
         end

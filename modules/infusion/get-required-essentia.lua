@@ -14,7 +14,7 @@ local function exec(address)
     local aspects
     while type(aspects) ~= "table" do
         aspects = matrix.getAspects().aspects
-        os.sleep(0)
+        os.sleep(0.05)
     end
 
     local formattedAspects = {}
