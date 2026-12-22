@@ -1,14 +1,15 @@
 -- Import section
 local ar = require("lib.graphics.ar")
-package.loaded.powerdisplay = nil
-local powerDisplay = require("hud.powerdisplay")
-local toolbar = require("hud.toolbar")
-local notifications = require("hud.notifications")
-local fluidDisplay = require("hud.fluiddisplay")
 local component = require("component")
 local serialization = require("serialization")
 local colors = require("lib.graphics.colors")
 --
+
+-- Loaded below, after the old HUD instances have released their timers/listeners.
+local powerDisplay
+local toolbar
+local notifications
+local fluidDisplay
 
 local glassData = {}
 local powerDisplayUsers = {}
@@ -18,22 +19,23 @@ local notificationsUsers = {}
 local fluidMaximums = {}
 local fluidData = {}
 local fluidConfiguration = {}
-local function load()
+
+local function resetHudUsers()
+    powerDisplayUsers = {}
+    fluidDisplayUsers = {}
+    toolbarUsers = {}
+    notificationsUsers = {}
+end
+
+local function loadSettings()
+    glassData = {}
+    fluidMaximums = {}
+    fluidData = {}
+    fluidConfiguration = {}
     local file = io.open("/home/NIDAS/settings/hudConfig", "r")
     if file ~= nil then
-        glassData = serialization.unserialize(file:read("*a"))
+        glassData = serialization.unserialize(file:read("*a")) or {}
         file:close()
-    end
-    if glassData == nil then glassData = {} end
-    for address, data in pairs(glassData) do
-        local glasses = component.proxy(address)
-        if glasses then
-            ar.clear(glasses)
-            if data.energyDisplay then table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat, data.bottomRow1Offset, data.bottomRow2Offset}) end
-            if data.fluidDisplay then table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
-            if data.toolbar then table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign}) end
-            if data.notifications then table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
-        end
     end
     file = io.open("/home/NIDAS/settings/fluidData", "r")
     if file ~= nil then
@@ -49,47 +51,59 @@ local function load()
         file:close()
     end
 end
+
+-- Remove every old HUD widget before a rebuild. Old versions only called the
+-- individual module remove() functions for modules that were still enabled,
+-- so disabling a module or changing glasses left its widgets drawing forever.
+local function clearHudWidgets()
+    for address in pairs(glassData) do
+        local glasses = component.proxy(address)
+        if glasses then
+            pcall(ar.clear, glasses)
+        end
+    end
+end
+
+local function populateHudUsers()
+    for address, data in pairs(glassData) do
+        local glasses = component.proxy(address)
+        if glasses then
+            if data.energyDisplay then table.insert(powerDisplayUsers, {glasses, {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat, data.bottomRow1Offset, data.bottomRow2Offset}) end
+            if data.fluidDisplay then table.insert(fluidDisplayUsers, {glasses, {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
+            if data.toolbar then table.insert(toolbarUsers, {glasses, {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign}) end
+            if data.notifications then table.insert(notificationsUsers, {glasses, {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta}) end
+        end
+    end
+end
+
+-- Repopulate every HUD module from scratch. In particular the old code reset
+-- package.loaded.powerdisplay/... instead of package.loaded["hud.powerdisplay"],
+-- so require() returned the old module state and duplicated HUD objects.
+local function rebuildHud()
+    if notifications and notifications.shutdown then
+        pcall(notifications.shutdown)
+    end
+    clearHudWidgets()
+    resetHudUsers()
+    package.loaded["hud.powerdisplay"] = nil
+    package.loaded["hud.fluiddisplay"] = nil
+    package.loaded["hud.toolbar"] = nil
+    package.loaded["hud.notifications"] = nil
+    powerDisplay = require("hud.powerdisplay")
+    fluidDisplay = require("hud.fluiddisplay")
+    toolbar = require("hud.toolbar")
+    notifications = require("hud.notifications")
+    populateHudUsers()
+end
+
 local function save()
     local file = io.open("/home/NIDAS/settings/hudConfig", "w")
     file:write(serialization.serialize(glassData))
     file:close()
-    local file = io.open("/home/NIDAS/settings/fluidData", "w")
+    file = io.open("/home/NIDAS/settings/fluidData", "w")
     file:write(serialization.serialize(fluidMaximums))
     file:close()
-    powerDisplayUsers = {}
-    toolbarUsers = {}
-    notificationsUsers = {}
-    fluidDisplayUsers = {}
-
-    for address, data in pairs(glassData) do
-        if data.energyDisplay then
-            table.insert(powerDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.compactMode, data.rightAlign, data.currentEUOffset, data.owner, data.numberFormat, data.rateFormat, data.bottomRow1Offset, data.bottomRow2Offset})
-            powerDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
-            powerDisplay.remove(address)
-        end
-        if data.fluidDisplay then
-            table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta})
-            fluidDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
-            fluidDisplay.remove(address)
-        end
-        if data.toolbar then
-            table.insert(toolbarUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta, data.rightAlign})
-            toolbar.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
-            toolbar.remove(address)
-        end
-        if data.notifications then
-            table.insert(notificationsUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.offset or 0, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta})
-            --notifications.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
-        end
-    end
-    package.loaded.powerdisplay = nil
-    powerDisplay = require("hud.powerdisplay")
-    package.loaded.fluiddisplay = nil
-    fluidDisplay = require("hud.fluiddisplay")
-    package.loaded.toolbar = nil
-    toolbar = require("hud.toolbar")
-    package.loaded.notifications = nil
-    notifications = require("hud.notifications")
+    rebuildHud()
 end
 
 local hud = {}
@@ -115,13 +129,10 @@ local function cleanOfflineGlasses(data)
             online[address] = true
         end
     end
-    -- 删除离线条目，并移除其 HUD 渲染对象（离线眼镜本身无渲染对象，remove 是安全的 no-op）
+    -- 删除离线条目；save() 会清空并重建所有在线眼镜的 HUD。
     for address in pairs(glassData) do
         if not online[address] then
             glassData[address] = nil
-            powerDisplay.remove(address)
-            fluidDisplay.remove(address)
-            toolbar.remove(address)
         end
     end
     -- 落盘并重建渲染列表
@@ -258,16 +269,12 @@ local function updateFluidData()
 end
 
 function hud.updateFluidSettings()
-    file = io.open("/home/NIDAS/settings/userFluids", "r")
+    local file = io.open("/home/NIDAS/settings/userFluids", "r")
     if file ~= nil then
         fluidConfiguration = serialization.unserialize(file:read("*a"))
         file:close()
     end
-    for address, data in pairs(glassData) do
-        fluidDisplay.remove(address)
-        table.insert(fluidDisplayUsers, {component.proxy(address), {data.xRes or 2560, data.yRes or 1440}, data.scale or 3, data.backgroundColor or colors.darkGray, data.primaryColor or colors.electricBlue, data.accentColor or colors.magenta})
-        fluidDisplay.changeColor(address, data.backgroundColor, data.primaryColor, data.accentColor)
-    end
+    rebuildHud()
 end
 
 local loop = 20
@@ -284,5 +291,6 @@ function hud.update(serverInfo)
     end
     loop = loop + 1
 end
-load()
+loadSettings()
+rebuildHud()
 return hud
